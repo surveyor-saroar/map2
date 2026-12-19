@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Feathered Slit SVG Birds (7s)</title>
+  <title>Cyprus to Bangladesh - Map + video011.mp4 (Real Sound)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -74,7 +74,7 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30;
+      z-index: 30; display: flex; gap: 10px;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
@@ -121,10 +121,127 @@
       color: #e2e8f0; font-size: 11.5px;
       line-height: 1.35; margin-top: 4px;
     }
+
+    /* Cutscene Overlay (video011.mp4 - Real Sound) */
+    #cutsceneOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #05070d;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 0.25s ease;
+    }
+    #cutsceneOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #cutsceneVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      filter: blur(28px) brightness(0.25) contrast(1.1);
+      transform: scale(1.16);
+    }
+
+    #cutsceneOverlay.phase-focus #cutsceneVideo {
+      animation: blurToFocus 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes blurToFocus {
+      0%   { filter: blur(28px) brightness(0.25) contrast(1.1); transform: scale(1.16); }
+      100% { filter: blur(0px) brightness(1.04) contrast(1.06); transform: scale(1.0); }
+    }
+
+    #cutsceneOverlay.phase-whip #cutsceneVideo {
+      animation: zoomWhipImpact 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes zoomWhipImpact {
+      0%   { transform: scale(1.0);  filter: blur(0px) brightness(1.04); }
+      38%  { transform: scale(1.24) scaleX(1.12); filter: blur(12px) brightness(1.35); }
+      100% { transform: scale(1.0);  filter: blur(0px) brightness(1.0); }
+    }
+
+    .motion-smear {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 240, 190, 0.0) 15%,
+        rgba(255, 245, 210, 0.38) 50%,
+        rgba(255, 240, 190, 0.0) 85%,
+        transparent 100%
+      );
+      opacity: 0;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    #cutsceneOverlay.phase-whip .motion-smear {
+      animation: smearPunch 0.75s ease-out forwards;
+    }
+    @keyframes smearPunch {
+      0%   { opacity: 0; transform: translateX(-18%) scaleX(1.2); }
+      40%  { opacity: 0.9; transform: translateX(0%) scaleX(1.5); }
+      100% { opacity: 0; transform: translateX(18%) scaleX(1.0); }
+    }
+
+    #burstCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cutscene-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.82);
+      color: #fff7dc;
+      font-size: clamp(32px, 6.5vw, 84px);
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 18px rgba(255, 215, 110, 0.85),
+        0 0 42px rgba(255, 255, 255, 0.45),
+        0 6px 24px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .cutscene-title.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    /* Autoplay sound unlock prompt if browser blocks unmuted play */
+    #soundUnlockBtn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 80;
+      display: none;
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <button id="soundUnlockBtn">🔊 সাউন্ড চালু করুন</button>
 
   <!-- Feathered Slit SVG Bird Formation (6 -> 4 -> 3 -> 2) -->
   <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -167,10 +284,19 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (6→4→3→2 • 7s + -25°)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → 4s Video)</button>
+  </div>
+
+  <!-- Cutscene Overlay (Real Sound) -->
+  <div id="cutsceneOverlay">
+    <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
+    <div class="motion-smear"></div>
+    <canvas id="burstCanvas"></canvas>
+    <div id="cutsceneTitle" class="cutscene-title">IJAZAT DE DE</div>
   </div>
 
   <script>
+    const CUTSCENE_VIDEO_SRC = "video011.mp4";
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
       ? `https://api.maptiler.com/maps/basic-v2/style.json?key=${MAPTILER_KEY}`
@@ -244,7 +370,7 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // Tiered formation: Front 6 -> 4 -> 3 -> 2 (rear), feathered-slit SVG birds
+    // Tiered SVG Bird Formation (6 -> 4 -> 3 -> 2)
     const SVG_NS = "http://www.w3.org/2000/svg";
     const birdLayer = document.getElementById("birdLayer");
     const FORMATION_ROWS = [
@@ -263,15 +389,12 @@
       FORMATION_ROWS.forEach((row, rowIdx) => {
         for (let c = 0; c < row.count; c++) {
           const g = document.createElementNS(SVG_NS, "g");
-
-          // মূল পাখির শরীর ও ডানা
           const bodyPath = document.createElementNS(SVG_NS, "path");
           bodyPath.setAttribute("fill", "#0b1120");
           bodyPath.setAttribute("stroke", "#f8fafc");
           bodyPath.setAttribute("stroke-width", "0.35");
           bodyPath.setAttribute("stroke-opacity", "0.4");
 
-          // পাখনার মাঝে চিকন চিরল চিরল পালকের খাঁজ (feather slits)
           const slitsPath = document.createElementNS(SVG_NS, "path");
           slitsPath.setAttribute("fill", "none");
           slitsPath.setAttribute("stroke", "#e2e8f0");
@@ -287,11 +410,8 @@
           const vLag = -Math.abs(across) * 0.28;
 
           svgBirds.push({
-            g,
-            bodyPath,
-            slitsPath,
-            x: 0, y: 0,
-            vx: 0, vy: 0,
+            g, bodyPath, slitsPath,
+            x: 0, y: 0, vx: 0, vy: 0,
             alongOffset: row.along + vLag,
             spreadBand: across,
             scale: row.scale,
@@ -308,23 +428,19 @@
       for (const b of svgBirds) {
         b.x = p.x + b.alongOffset * 0.3;
         b.y = p.y + b.spreadBand * 0.3;
-        b.vx = 0;
-        b.vy = 0;
+        b.vx = 0; b.vy = 0;
       }
     }
 
     function updateSvgBirds(headLngLat, nextLngLat, t) {
       const headPx = map.project(headLngLat);
       const nextPx = map.project(nextLngLat);
-
       let dxDir = nextPx.x - headPx.x;
       let dyDir = nextPx.y - headPx.y;
       const len = Math.hypot(dxDir, dyDir) || 1;
-      dxDir /= len;
-      dyDir /= len;
+      dxDir /= len; dyDir /= len;
 
-      const perpX = -dyDir;
-      const perpY = dxDir;
+      const perpX = -dyDir, perpY = dxDir;
       const flightAngleDeg = (Math.atan2(dyDir, dxDir) * 180) / Math.PI;
       const altitudeLift = -85 * Math.sin(t * Math.PI);
 
@@ -336,49 +452,154 @@
 
         a.vx += (targetX - a.x) * 0.06;
         a.vy += (targetY - a.y) * 0.06;
-        a.vx *= 0.80;
-        a.vy *= 0.80;
-
-        a.x += a.vx;
-        a.y += a.vy;
+        a.vx *= 0.80; a.vy *= 0.80;
+        a.x += a.vx; a.y += a.vy;
         a.phase += a.flapSpeed;
 
         const flap = Math.sin(a.phase);
         const wingTipY = -18 + flap * 9.5;
         const wingMidY = -9 + flap * 5.2;
 
-        // চিকন পাখনা ও শরীরের আউটলাইন
-        const bodyD = `M 16,-0.5
-                       Q 7,-2.2 1,-1.6
-                       Q -5,${wingMidY} -14,${wingTipY}
-                       L -11,${wingTipY * 0.45}
-                       L -16,2.8
-                       L -6,2.5
-                       Q 4,2.1 16,-0.5 Z`;
-
-        // চিরল চিরল পালকের খাঁজ (primary & secondary feather slits along the wing)
-        const slitsD = `M -2,-2.2 L -7.5,${wingTipY * 0.86}
-                        M -4.5,-1.6 L -10.5,${wingTipY * 0.72}
-                        M -7,-1.0 L -13.2,${wingTipY * 0.56}
-                        M -9.2,-0.3 L -14.6,${wingTipY * 0.38}`;
-
+        const bodyD = `M 16,-0.5 Q 7,-2.2 1,-1.6 Q -5,${wingMidY} -14,${wingTipY} L -11,${wingTipY * 0.45} L -16,2.8 L -6,2.5 Q 4,2.1 16,-0.5 Z`;
+        const slitsD = `M -2,-2.2 L -7.5,${wingTipY * 0.86} M -4.5,-1.6 L -10.5,${wingTipY * 0.72} M -7,-1.0 L -13.2,${wingTipY * 0.56} M -9.2,-0.3 L -14.6,${wingTipY * 0.38}`;
         const pitchTilt = Math.max(-10, Math.min(10, flap * 7));
+
         a.bodyPath.setAttribute("d", bodyD);
         a.slitsPath.setAttribute("d", slitsD);
-        a.g.setAttribute(
-          "transform",
-          `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${(flightAngleDeg + pitchTilt).toFixed(1)}) scale(${a.scale.toFixed(2)})`
-        );
+        a.g.setAttribute("transform", `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${(flightAngleDeg + pitchTilt).toFixed(1)}) scale(${a.scale.toFixed(2)})`);
       }
 
-      let sumLng = 0;
-      let sumLat = 0;
+      let sumLng = 0, sumLat = 0;
       for (const b of svgBirds) {
         const unproj = map.unproject([b.x, b.y]);
-        sumLng += unproj.lng;
-        sumLat += unproj.lat;
+        sumLng += unproj.lng; sumLat += unproj.lat;
       }
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
+    }
+
+    // Cutscene + Real Sound Handling
+    const overlay = document.getElementById("cutsceneOverlay");
+    const videoEl = document.getElementById("cutsceneVideo");
+    const titleEl = document.getElementById("cutsceneTitle");
+    const soundUnlockBtn = document.getElementById("soundUnlockBtn");
+    const burstCanvas = document.getElementById("burstCanvas");
+    const bCtx = burstCanvas.getContext("2d");
+    let burstRaf = null;
+    let cutsceneTimers = [];
+
+    function resizeBurst() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      burstCanvas.width = window.innerWidth * dpr;
+      burstCanvas.height = window.innerHeight * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeBurst();
+    window.addEventListener("resize", resizeBurst);
+
+    function triggerParticleBurst() {
+      if (burstRaf) cancelAnimationFrame(burstRaf);
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const particles = Array.from({ length: 130 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 130 + (Math.random() - 0.5) * 0.25;
+        const speed = 2.5 + Math.random() * 8.5;
+        const isRing = i % 3 === 0;
+        return {
+          x: cx, y: cy,
+          vx: Math.cos(angle) * (isRing ? speed * 1.15 : speed * 0.7),
+          vy: Math.sin(angle) * (isRing ? speed * 1.15 : speed * 0.7),
+          size: 1.5 + Math.random() * 3.8,
+          alpha: 1,
+          decay: 0.015 + Math.random() * 0.018,
+          gold: Math.random() > 0.35
+        };
+      });
+
+      function draw() {
+        bCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = false;
+        for (const p of particles) {
+          if (p.alpha <= 0.02) continue;
+          alive = true;
+          p.x += p.vx; p.y += p.vy;
+          p.vx *= 0.96; p.vy *= 0.96;
+          p.alpha -= p.decay;
+
+          bCtx.save();
+          bCtx.globalAlpha = Math.max(0, p.alpha);
+          bCtx.fillStyle = p.gold ? "#ffd86b" : "#ffffff";
+          bCtx.shadowColor = p.gold ? "#fbbf24" : "#fef9c3";
+          bCtx.shadowBlur = 10;
+          bCtx.beginPath();
+          bCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          bCtx.fill();
+          bCtx.restore();
+        }
+        if (alive) burstRaf = requestAnimationFrame(draw);
+      }
+      burstRaf = requestAnimationFrame(draw);
+    }
+
+    function clearCutsceneTimers() {
+      cutsceneTimers.forEach(clearTimeout);
+      cutsceneTimers = [];
+      if (burstRaf) cancelAnimationFrame(burstRaf);
+    }
+
+    async function playWithRealSound() {
+      videoEl.muted = false;
+      videoEl.volume = 1.0;
+      try {
+        await videoEl.play();
+        soundUnlockBtn.style.display = "none";
+      } catch (_) {
+        soundUnlockBtn.style.display = "block";
+      }
+    }
+
+    soundUnlockBtn.addEventListener("click", async () => {
+      videoEl.muted = false;
+      videoEl.volume = 1.0;
+      try {
+        await videoEl.play();
+        soundUnlockBtn.style.display = "none";
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    function playVideoCutscene(onDone) {
+      clearCutsceneTimers();
+      overlay.classList.remove("phase-focus", "phase-whip");
+      titleEl.classList.remove("show");
+      overlay.classList.add("active");
+
+      videoEl.src = CUTSCENE_VIDEO_SRC;
+      videoEl.currentTime = 0;
+      playWithRealSound();
+
+      requestAnimationFrame(() => overlay.classList.add("phase-focus"));
+      updateHud(7.0, "video011.mp4 (Audio)");
+
+      cutsceneTimers.push(setTimeout(() => {
+        triggerParticleBurst();
+        titleEl.classList.add("show");
+        updateHud(8.2, "Sparkle Reveal");
+      }, 1200));
+
+      cutsceneTimers.push(setTimeout(() => {
+        titleEl.classList.remove("show");
+        overlay.classList.remove("phase-focus");
+        overlay.classList.add("phase-whip");
+        updateHud(10.1, "Zoom Whip Impact");
+      }, 3100));
+
+      cutsceneTimers.push(setTimeout(() => {
+        overlay.classList.remove("active", "phase-focus", "phase-whip");
+        soundUnlockBtn.style.display = "none";
+        videoEl.pause();
+        if (onDone) onDone();
+      }, 4000));
     }
 
     const fullArc = turf.greatCircle(
@@ -391,11 +612,11 @@
     let animId = null;
     let rotAnimId = null;
 
-    function smoothRotateToMinus25(baseSec) {
+    function smoothRotateToMinus25(baseSec, onComplete) {
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
       const targetBearing = -25;
-      const rotDuration = 1400;
+      const rotDuration = 1200;
       const t0 = performance.now();
 
       function step(now) {
@@ -405,8 +626,12 @@
         map.setBearing(bearing);
         updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
         syncLockedCallouts();
-        updateHud(baseSec + (now - t0) / 1000, "Bangladesh (Locked)");
-        if (p < 1) rotAnimId = requestAnimationFrame(step);
+        updateHud(baseSec + (now - t0) / 1000, "Bangladesh (-25°)");
+        if (p < 1) {
+          rotAnimId = requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
       }
       rotAnimId = requestAnimationFrame(step);
     }
@@ -414,6 +639,10 @@
     function runSequence() {
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
+      clearCutsceneTimers();
+      overlay.classList.remove("active", "phase-focus", "phase-whip");
+      soundUnlockBtn.style.display = "none";
+      titleEl.classList.remove("show");
 
       applyCalloutTheme(0);
       bdCallout.classList.remove("visible");
@@ -480,7 +709,14 @@
           map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
           updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
           syncLockedCallouts();
-          smoothRotateToMinus25(duration / 1000);
+
+          smoothRotateToMinus25(duration / 1000, () => {
+            playVideoCutscene(() => {
+              map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 900 });
+              syncLockedCallouts();
+              updateHud(11.0, "Back to Map");
+            });
+          });
         }
       }
 
@@ -492,10 +728,7 @@
 
       map.addSource("flight-route", {
         type: "geojson",
-        data: {
-          type: "Feature",
-          geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] }
-        }
+        data: { type: "Feature", geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] } }
       });
 
       map.addLayer({
