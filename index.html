@@ -2,16 +2,40 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Reference Callout HUD</title>
+  <title>Cyprus to Bangladesh - Colorful Flock & Locked Callouts</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
   <style>
+    :root {
+      --callout-accent: #c084fc;
+      --callout-glow: rgba(192, 132, 252, 0.55);
+      --callout-bg: rgba(18, 12, 32, 0.9);
+    }
+
     html, body, #map {
       margin: 0; padding: 0; width: 100%; height: 100%;
       overflow: hidden; background: #0f172a;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* পাখির ঝাঁকের ওভারলে ক্যানভাস */
+    #flockCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* সেন্টারে লক থাকা কলআউট লেয়ার */
+    #calloutLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
     }
 
     /* বাম পাশের কোনায় HUD প্যানেল */
@@ -19,24 +43,26 @@
       position: fixed;
       top: 16px;
       left: 16px;
-      z-index: 25;
+      z-index: 30;
       background: rgba(18, 12, 32, 0.88);
-      border: 1px solid rgba(192, 132, 252, 0.55);
+      border: 1px solid var(--callout-accent);
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 220px;
+      min-width: 225px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
+      transition: border-color 0.5s ease;
     }
     .hud-title {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 1.2px;
-      color: #c084fc;
+      color: var(--callout-accent);
       margin-bottom: 8px;
       font-weight: 700;
+      transition: color 0.5s ease;
     }
     .hud-row {
       display: flex;
@@ -51,56 +77,69 @@
     /* নিচের কন্ট্রোল */
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 25; display: flex; gap: 10px;
+      z-index: 30; display: flex; gap: 10px;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
-      border: 1px solid rgba(192, 132, 252, 0.65);
+      border: 1px solid var(--callout-accent);
       padding: 10px 20px; border-radius: 999px;
       cursor: pointer; font-size: 14px; font-weight: 600;
-      backdrop-filter: blur(8px); transition: 0.2s;
+      backdrop-filter: blur(8px); transition: 0.25s;
     }
-    .btn:hover { background: #a855f7; }
+    .btn:hover { background: var(--callout-accent); color: #0f172a; }
 
-    /* রেফারেন্স স্টাইল লাইলাক কলআউট */
+    /* রেফারেন্স স্টাইল কলআউট (সেন্টারে লকড) */
     .ref-callout {
+      position: fixed;
+      left: 0;
+      top: 0;
       display: flex;
       align-items: center;
       pointer-events: none;
       opacity: 0;
-      transform: translateY(10px) scale(0.95);
-      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 14px 82px;
+      transition: opacity 0.45s ease;
+      will-change: transform, opacity;
     }
     .ref-callout.visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
     }
     .ref-svg {
-      width: 138px;
-      height: 92px;
+      width: 140px;
+      height: 96px;
       overflow: visible;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.55));
+      filter: drop-shadow(0 0 8px var(--callout-glow));
+      transition: filter 0.5s ease;
+    }
+    .ref-stroke {
+      stroke: var(--callout-accent);
+      transition: stroke 0.5s ease;
+    }
+    .ref-fill {
+      fill: var(--callout-accent);
+      transition: fill 0.5s ease;
     }
     .ref-text {
       margin-left: 6px;
       margin-top: -18px;
-      background: rgba(20, 12, 36, 0.88);
-      border-left: 2px solid #c084fc;
+      background: var(--callout-bg);
+      border-left: 2.5px solid var(--callout-accent);
       padding: 6px 12px;
       border-radius: 0 8px 8px 0;
       backdrop-filter: blur(6px);
-      max-width: 230px;
+      max-width: 235px;
+      transition: border-color 0.5s ease;
     }
     .ref-heading {
-      color: #f3e8ff;
+      color: #f8fafc;
       font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       line-height: 1.15;
     }
     .ref-sub {
-      color: #d8b4fe;
+      color: #e2e8f0;
       font-size: 11.5px;
       line-height: 1.35;
       margin-top: 4px;
@@ -109,6 +148,33 @@
 </head>
 <body>
   <div id="map"></div>
+  <canvas id="flockCanvas"></canvas>
+
+  <div id="calloutLayer">
+    <div id="cyprusCallout" class="ref-callout visible">
+      <svg class="ref-svg" viewBox="0 0 140 96">
+        <circle class="ref-fill" cx="14" cy="82" r="6" />
+        <polyline class="ref-stroke" points="14,82 46,42 108,42" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
+      </svg>
+      <div class="ref-text">
+        <div class="ref-heading">সাইপ্রাস</div>
+        <div class="ref-sub">যাত্রা শুরু • পূর্ব ভূমধ্যসাগর</div>
+      </div>
+    </div>
+
+    <div id="bdCallout" class="ref-callout">
+      <svg class="ref-svg" viewBox="0 0 140 96">
+        <circle class="ref-fill" cx="14" cy="82" r="6" />
+        <polyline class="ref-stroke" points="14,82 46,42 108,42" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
+      </svg>
+      <div class="ref-text">
+        <div class="ref-heading">বাংলাদেশ</div>
+        <div class="ref-sub">গন্তব্য • দক্ষিণ এশিয়া</div>
+      </div>
+    </div>
+  </div>
 
   <!-- বাম পাশের কোনায় HUD -->
   <div class="hud-panel">
@@ -121,7 +187,7 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (5s + -25° Rot)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (পাখির ঝাঁক + 5s + -25°)</button>
   </div>
 
   <script>
@@ -154,6 +220,41 @@
       antialias: true
     });
 
+    // কলআউট কালার থিম (যাত্রার ধাপ অনুযায়ী পরিবর্তন হবে)
+    const COLOR_THEMES = [
+      { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.55)", bg: "rgba(18, 12, 32, 0.90)" }, // লাইলাক
+      { accent: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)",  bg: "rgba(10, 24, 38, 0.90)" }, // স্কাই ব্লু
+      { accent: "#fb7185", glow: "rgba(251, 113, 133, 0.55)", bg: "rgba(36, 13, 24, 0.90)" }, // কোরাল রোজ
+      { accent: "#34d399", glow: "rgba(52, 211, 153, 0.55)",  bg: "rgba(11, 33, 27, 0.90)" }  // এমারল্ড (বাংলাদেশ)
+    ];
+
+    function applyCalloutTheme(index) {
+      const theme = COLOR_THEMES[index % COLOR_THEMES.length];
+      document.documentElement.style.setProperty("--callout-accent", theme.accent);
+      document.documentElement.style.setProperty("--callout-glow", theme.glow);
+      document.documentElement.style.setProperty("--callout-bg", theme.bg);
+    }
+
+    // কলআউট দুটিকে দেশের সেন্টারে লক রাখা
+    const cyprusCallout = document.getElementById("cyprusCallout");
+    const bdCallout = document.getElementById("bdCallout");
+
+    function syncLockedCallouts() {
+      const pCy = map.project(CYPRUS_CENTER);
+      const pBd = map.project(BD_CENTER);
+      const rot = map.getBearing();
+
+      // পয়েন্ট (14, 82) দেশের সেন্টারে লক থাকে এবং ম্যাপের রোটেশনের সাথে সামঞ্জস্যপূর্ণ থাকে
+      cyprusCallout.style.transform =
+        `translate3d(${(pCy.x - 14).toFixed(1)}px, ${(pCy.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.25).toFixed(1)}deg)`;
+
+      bdCallout.style.transform =
+        `translate3d(${(pBd.x - 14).toFixed(1)}px, ${(pBd.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.25).toFixed(1)}deg)`;
+    }
+
+    map.on("move", syncLockedCallouts);
+    map.on("render", syncLockedCallouts);
+
     // HUD refs
     const hudTime = document.getElementById("hudTime");
     const hudTarget = document.getElementById("hudTarget");
@@ -169,58 +270,121 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // রেফারেন্স স্টাইল কলআউট (ডট -> লিডার -> অনুভূমিক -> তির্যক বার + টেক্সট)
-    function createReferenceCallout(heading, subtitle) {
-      const wrap = document.createElement("div");
-      wrap.className = "ref-callout";
-      wrap.innerHTML = `
-        <svg class="ref-svg" viewBox="0 0 140 96">
-          <circle cx="14" cy="82" r="6" fill="#c084fc" />
-          <polyline points="14,82 46,42 108,42" fill="none" stroke="#c084fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <polygon points="103,82 114,82 134,12 123,12" fill="#c084fc" />
-        </svg>
-        <div class="ref-text">
-          <div class="ref-heading">${heading}</div>
-          <div class="ref-sub">${subtitle}</div>
-        </div>
-      `;
-      return wrap;
+    // রঙিন পাখির ঝাঁক (Canvas)
+    const canvas = document.getElementById("flockCanvas");
+    const ctx = canvas.getContext("2d");
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const BIRD_COLORS = ["#f472b6", "#c084fc", "#38bdf8", "#facc15", "#34d399", "#fb7185", "#fb923c"];
+    let birds = [];
+    let flockActive = false;
+
+    function spawnFlock(originLngLat) {
+      const origin = map.project(originLngLat);
+      birds = Array.from({ length: 42 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.4;
+        const spread = 12 + Math.random() * 34;
+        return {
+          x: origin.x + Math.cos(angle) * spread,
+          y: origin.y + Math.sin(angle) * spread,
+          zLift: 0, // হঠাৎ উপরে ওঠার অফসেট
+          vx: (Math.random() - 0.5) * 2,
+          vy: -2.5 - Math.random() * 2.5,
+          wingPhase: Math.random() * Math.PI * 2,
+          size: 7 + Math.random() * 6,
+          color: BIRD_COLORS[i % BIRD_COLORS.length],
+          offsetLng: (Math.random() - 0.5) * 2.2,
+          offsetLat: (Math.random() - 0.5) * 1.6
+        };
+      });
+      flockActive = true;
     }
 
-    const cyprusCallout = createReferenceCallout("সাইপ্রাস", "যাত্রা শুরু • পূর্ব ভূমধ্যসাগর");
-    const bdCallout = createReferenceCallout("বাংলাদেশ", "গন্তব্য • দক্ষিণ এশিয়া");
+    function updateAndDrawFlock(headLngLat, t) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (!flockActive || birds.length === 0) return;
 
-    new maplibregl.Marker({ element: cyprusCallout, anchor: "bottom-left", offset: [-14, 14] })
-      .setLngLat(CYPRUS_CENTER)
-      .addTo(map);
+      const headPx = map.project(headLngLat);
+      // প্রথম ০.৭ সেকেন্ডে ঝাঁক হঠাৎ ম্যাপ থেকে উপরে উঠে আসে
+      const liftFactor = Math.min(t / 0.14, 1);
 
-    new maplibregl.Marker({ element: bdCallout, anchor: "bottom-left", offset: [-14, 14] })
-      .setLngLat(BD_CENTER)
-      .addTo(map);
+      let sumLng = 0;
+      let sumLat = 0;
+
+      for (const b of birds) {
+        const targetLng = headLngLat[0] + b.offsetLng * Math.sin(t * Math.PI * 0.85 + 0.35);
+        const targetLat = headLngLat[1] + b.offsetLat * Math.cos(t * Math.PI * 0.85 + 0.35);
+        const targetPx = map.project([targetLng, targetLat]);
+
+        // হঠাৎ ওপরে ওঠার লিফট
+        const burstY = -110 * Math.sin(Math.min(t * 2.2, 1) * Math.PI * 0.5);
+        const desiredX = targetPx.x;
+        const desiredY = targetPx.y + burstY;
+
+        b.vx += (desiredX - b.x) * 0.014;
+        b.vy += (desiredY - b.y) * 0.014;
+        b.vx *= 0.88;
+        b.vy *= 0.88;
+
+        b.x += b.vx;
+        b.y += b.vy;
+        b.wingPhase += 0.38;
+
+        const unproj = map.unproject([b.x, b.y]);
+        sumLng += unproj.lng;
+        sumLat += unproj.lat;
+
+        const heading = Math.atan2(b.vy, b.vx);
+        const flap = Math.sin(b.wingPhase) * b.size * 0.75;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(heading);
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.moveTo(b.size, 0);
+        ctx.quadraticCurveTo(0, -b.size * 0.9 + flap, -b.size, -flap * 0.4);
+        ctx.lineTo(-b.size * 0.5, 0);
+        ctx.lineTo(-b.size, flap * 0.4);
+        ctx.quadraticCurveTo(0, b.size * 0.9 - flap, b.size, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      return [sumLng / birds.length, sumLat / birds.length];
+    }
 
     const fullArc = turf.greatCircle(
       turf.point(CYPRUS_CENTER),
       turf.point(BD_CENTER),
-      { npoints: 180 }
+      { npoints: 200 }
     );
     const arcCoords = fullArc.geometry.coordinates;
 
     let animId = null;
     let rotAnimId = null;
 
-    function smoothRotateToMinus25() {
+    function smoothRotateToMinus25(baseTimeSec) {
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
-      const targetBearing = -25; // ডান থেকে বামে 25°
+      const targetBearing = -25;
       const rotDuration = 1400;
       const t0 = performance.now();
 
       function step(now) {
         const p = Math.min((now - t0) / rotDuration, 1);
         const ease = 1 - Math.pow(1 - p, 3);
-        const b = startBearing + (targetBearing - startBearing) * ease;
-        map.setBearing(b);
-        updateHud(5 + (now - t0) / 1000, "Bangladesh");
+        map.setBearing(startBearing + (targetBearing - startBearing) * ease);
+        syncLockedCallouts();
+        updateHud(baseTimeSec + (now - t0) / 1000, "Bangladesh (Locked)");
         if (p < 1) {
           rotAnimId = requestAnimationFrame(step);
         }
@@ -232,6 +396,7 @@
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
 
+      applyCalloutTheme(0);
       bdCallout.classList.remove("visible");
       cyprusCallout.classList.add("visible");
 
@@ -249,15 +414,27 @@
         pitch: 40,
         bearing: 0
       });
+      syncLockedCallouts();
       updateHud(0, "Cyprus");
+
+      // হঠাৎ পাখির ঝাঁক ম্যাপ থেকে উপরে উঠবে
+      spawnFlock(CYPRUS_CENTER);
 
       const duration = 5000;
       const startTime = performance.now();
+      let lastThemeIdx = 0;
 
       function frame(now) {
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        // যাত্রার ধাপে কলআউটের রঙ পরিবর্তন
+        const themeIdx = t < 0.35 ? 0 : t < 0.7 ? 1 : 2;
+        if (themeIdx !== lastThemeIdx) {
+          lastThemeIdx = themeIdx;
+          applyCalloutTheme(themeIdx);
+        }
 
         const count = Math.max(2, Math.floor(ease * arcCoords.length));
         const currentCoords = arcCoords.slice(0, count);
@@ -270,30 +447,38 @@
           });
         }
 
+        // পাখির ঝাঁক আপডেট ও ফলো-টার্গেট হিসাব
+        const flockCenter = updateAndDrawFlock(head, t) || head;
+        const followTarget = [
+          head[0] * 0.65 + flockCenter[0] * 0.35,
+          head[1] * 0.65 + flockCenter[1] * 0.35
+        ];
+
         const zoom = 6.5 - Math.sin(t * Math.PI) * 2.4;
         const pitch = 40 + Math.sin(t * Math.PI) * 16;
 
         map.jumpTo({
-          center: head,
+          center: followTarget,
           zoom,
           pitch,
           bearing: 0
         });
-        updateHud(elapsed / 1000, t < 0.5 ? "Cyprus → Transit" : "Bangladesh");
+        syncLockedCallouts();
+        updateHud(elapsed / 1000, t < 0.5 ? "Following Flock" : "Approaching BD");
 
         if (t < 1) {
           animId = requestAnimationFrame(frame);
         } else {
-          // বাংলাদেশে পৌঁছানো মাত্রই কলআউট + ডান থেকে বামে -25° স্মুথ রোটেশন
-          map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
+          // বাংলাদেশে পৌঁছানো মাত্রই রঙ পরিবর্তন, কলআউট লক ও -25° স্মুথ রোটেশন
+          applyCalloutTheme(3);
           bdCallout.classList.add("visible");
-          smoothRotateToMinus25();
+          map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
+          syncLockedCallouts();
+          smoothRotateToMinus25(duration / 1000);
         }
       }
 
-      setTimeout(() => {
-        animId = requestAnimationFrame(frame);
-      }, 500);
+      animId = requestAnimationFrame(frame);
     }
 
     map.on("load", async () => {
@@ -338,8 +523,8 @@
 
         if (bangladesh) {
           map.addSource("bd-border", { type: "geojson", data: bangladesh });
-          map.addLayer({ id: "bd-fill", type: "fill", source: "bd-border", paint: { "fill-color": "#c084fc", "fill-opacity": 0.16 } });
-          map.addLayer({ id: "bd-line", type: "line", source: "bd-border", paint: { "line-color": "#c084fc", "line-width": 3.5 } });
+          map.addLayer({ id: "bd-fill", type: "fill", source: "bd-border", paint: { "fill-color": "#34d399", "fill-opacity": 0.16 } });
+          map.addLayer({ id: "bd-line", type: "line", source: "bd-border", paint: { "line-color": "#34d399", "line-width": 3.5 } });
         }
       } catch (e) {
         console.error("GeoJSON load error:", e);
