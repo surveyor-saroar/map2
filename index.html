@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - SVG Bird Flock</title>
+  <title>Cyprus to Bangladesh - Spaced SVG Bird Flock</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -10,8 +10,8 @@
   <style>
     :root {
       --callout-accent: #c084fc;
-      --callout-glow: rgba(192, 132, 252, 0.5);
-      --callout-bg: rgba(18, 12, 32, 0.9);
+      --callout-glow: rgba(192, 132, 252, 0.50);
+      --callout-bg: rgba(18, 12, 32, 0.90);
     }
 
     html, body, #map {
@@ -131,7 +131,7 @@
 <body>
   <div id="map"></div>
 
-  <!-- Pure SVG Bird Flock Layer -->
+  <!-- Spaced Monochrome SVG Bird Flock -->
   <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
 
   <!-- Locked Callouts -->
@@ -143,8 +143,8 @@
         <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
       </svg>
       <div class="ref-text">
-        <div class="ref-heading">Cyprus</div>
-        <div class="ref-sub">Departure • Eastern Mediterranean</div>
+        <div class="ref-heading">সাইপ্রাস</div>
+        <div class="ref-sub">যাত্রা শুরু • পূর্ব ভূমধ্যসাগর</div>
       </div>
     </div>
 
@@ -155,8 +155,8 @@
         <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
       </svg>
       <div class="ref-text">
-        <div class="ref-heading">Bangladesh</div>
-        <div class="ref-sub">Arrival • South Asia</div>
+        <div class="ref-heading">বাংলাদেশ</div>
+        <div class="ref-sub">গন্তব্য • দক্ষিণ এশিয়া</div>
       </div>
     </div>
   </div>
@@ -164,15 +164,15 @@
   <!-- HUD Panel -->
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
-    <div class="hud-row"><span class="hud-label">Time:</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">Target:</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
-    <div class="hud-row"><span class="hud-label">Pitch (Z):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
-    <div class="hud-row"><span class="hud-label">Zoom:</span><span class="hud-val" id="hudZoom">6.50</span></div>
-    <div class="hud-row"><span class="hud-label">Rotation:</span><span class="hud-val" id="hudRot">0.0°</span></div>
+    <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
+    <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
+    <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
+    <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
+    <div class="hud-row"><span class="hud-label">রোটেশন (Rot):</span><span class="hud-val" id="hudRot">0.0°</span></div>
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ Replay (SVG Flock + 5s + -25°)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (SVG Flock + 5s + -25°)</button>
   </div>
 
   <script>
@@ -249,36 +249,44 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // Pure SVG Bird Flock (Monochrome Dark Slate Silhouettes)
+    // Spaced Monochrome SVG Birds (inspired by reference silhouette wings)
     const SVG_NS = "http://www.w3.org/2000/svg";
     const birdLayer = document.getElementById("birdLayer");
-    const BIRD_COUNT = 28;
+    const BIRD_COUNT = 36;
+    const MIN_SPACING_PX = 36; // প্রতিটি পাখির মাঝে ন্যূনতম দূরত্ব
     let svgBirds = [];
 
     function initSvgBirds() {
       birdLayer.innerHTML = "";
+      const cols = 9;
+      const rows = Math.ceil(BIRD_COUNT / cols);
+
       svgBirds = Array.from({ length: BIRD_COUNT }, (_, i) => {
         const g = document.createElementNS(SVG_NS, "g");
         const path = document.createElementNS(SVG_NS, "path");
-        // Subtle monochrome shade variation only (dark slate / charcoal)
-        const shades = ["#0f172a", "#1e293b", "#334155"];
-        path.setAttribute("fill", shades[i % shades.length]);
+        path.setAttribute("fill", "#0b1120");
         path.setAttribute("stroke", "#f8fafc");
-        path.setAttribute("stroke-width", "0.4");
-        path.setAttribute("stroke-opacity", "0.55");
+        path.setAttribute("stroke-width", "0.45");
+        path.setAttribute("stroke-opacity", "0.45");
         g.appendChild(path);
         birdLayer.appendChild(g);
+
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        // Stratified grid slots so birds naturally stay well-spaced
+        const slotX = ((col - (cols - 1) / 2) * 1.15) + ((i % 2) * 0.25 - 0.12);
+        const slotY = ((row - (rows - 1) / 2) * 0.95) + (((i * 3) % 5) * 0.08 - 0.16);
 
         return {
           g,
           path,
           x: 0, y: 0,
           vx: 0, vy: 0,
-          scale: 0.75 + Math.random() * 0.7,
-          phase: Math.random() * Math.PI * 2,
-          flapSpeed: 0.28 + Math.random() * 0.16,
-          offsetLng: (Math.random() - 0.5) * 2.1,
-          offsetLat: (Math.random() - 0.5) * 1.4
+          slotX,
+          slotY,
+          scale: 0.72 + (i % 4) * 0.16,
+          phase: i * 0.55,
+          flapSpeed: 0.24 + (i % 5) * 0.03
         };
       });
     }
@@ -286,54 +294,88 @@
     function resetBirdsAt(lngLat) {
       const p = map.project(lngLat);
       for (const b of svgBirds) {
-        b.x = p.x + (Math.random() - 0.5) * 55;
-        b.y = p.y + (Math.random() - 0.5) * 35;
-        b.vx = (Math.random() - 0.5) * 1.5;
-        b.vy = -2.0 - Math.random() * 1.5;
+        b.x = p.x + b.slotX * 38;
+        b.y = p.y + b.slotY * 34;
+        b.vx = 0;
+        b.vy = -1.5;
       }
     }
 
-    function updateSvgBirds(headLngLat, t) {
+    function updateSvgBirds(headLngLat, bearingDeg, t) {
+      const headPx = map.project(headLngLat);
+      // হঠাৎ ম্যাপ থেকে ওপরে উঠে শেষে বাংলাদেশের আকাশে নেমে আসা
+      const altitudePx = -110 * Math.sin(t * Math.PI);
+      const rad = (bearingDeg * Math.PI) / 180;
+
+      // 1. Target formation in screen space (rotated with camera, spaced across sky)
+      const targets = svgBirds.map((b, i) => {
+        const wave = Math.sin(t * Math.PI * 2 + b.phase) * 12;
+        const localX = b.slotX * 66 + Math.cos(t * 4 + i) * 6;
+        const localY = b.slotY * 54 + wave + altitudePx;
+        const rx = localX * Math.cos(rad) - localY * Math.sin(rad);
+        const ry = localX * Math.sin(rad) + localY * Math.cos(rad);
+        return { x: headPx.x + rx, y: headPx.y + ry };
+      });
+
+      // 2. Separation steering so birds never overlap
+      for (let i = 0; i < svgBirds.length; i++) {
+        const a = svgBirds[i];
+        let sepX = 0;
+        let sepY = 0;
+
+        for (let j = 0; j < svgBirds.length; j++) {
+          if (i === j) continue;
+          const b = svgBirds[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy) || 0.001;
+          if (dist < MIN_SPACING_PX) {
+            const push = (MIN_SPACING_PX - dist) / MIN_SPACING_PX;
+            sepX += (dx / dist) * push * 2.2;
+            sepY += (dy / dist) * push * 2.2;
+          }
+        }
+
+        a.vx += (targets[i].x - a.x) * 0.032 + sepX;
+        a.vy += (targets[i].y - a.y) * 0.032 + sepY;
+        a.vx *= 0.84;
+        a.vy *= 0.84;
+
+        a.x += a.vx;
+        a.y += a.vy;
+        a.phase += a.flapSpeed;
+
+        // Reference-style curved gull/eagle silhouette with animated wing sweep
+        const flap = Math.sin(a.phase);
+        const tipY = -10 + flap * 7.5;
+        const archY = -16 + flap * 6;
+        const bodyY = 5 + flap * 1.5;
+
+        const d = `M -20,${tipY}
+                   Q -11,${archY} -3,${-3 + flap * 2}
+                   Q 0,-5 3,${-3 + flap * 2}
+                   Q 11,${archY} 20,${tipY}
+                   Q 12,${1 + flap * 2} 3,${bodyY}
+                   L 0,9
+                   L -3,${bodyY}
+                   Q -12,${1 + flap * 2} -20,${tipY} Z`;
+
+        const bank = Math.max(-18, Math.min(18, a.vx * 0.35));
+        a.path.setAttribute("d", d);
+        a.g.setAttribute(
+          "transform",
+          `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${bank.toFixed(1)}) scale(${a.scale.toFixed(2)})`
+        );
+      }
+
+      // Compute flock center in lngLat for camera follow
       let sumLng = 0;
       let sumLat = 0;
-
       for (const b of svgBirds) {
-        const targetLng = headLngLat[0] + b.offsetLng * Math.sin(t * Math.PI * 0.85 + 0.25);
-        const targetLat = headLngLat[1] + b.offsetLat * Math.cos(t * Math.PI * 0.85 + 0.25);
-        const tp = map.project([targetLng, targetLat]);
-
-        // Rise off Cyprus smoothly, then descend into Bangladesh at the end
-        const lift = -95 * Math.sin(t * Math.PI);
-        const desiredX = tp.x;
-        const desiredY = tp.y + lift;
-
-        b.vx += (desiredX - b.x) * 0.022;
-        b.vy += (desiredY - b.y) * 0.022;
-        b.vx *= 0.86;
-        b.vy *= 0.86;
-
-        b.x += b.vx;
-        b.y += b.vy;
-        b.phase += b.flapSpeed;
-
         const unproj = map.unproject([b.x, b.y]);
         sumLng += unproj.lng;
         sumLat += unproj.lat;
-
-        const angle = (Math.atan2(b.vy, b.vx) * 180) / Math.PI;
-        const wingY = Math.sin(b.phase) * 9.5;
-
-        // Clean SVG silhouette bird path (body + flapping swept wings)
-        const d = `M 11,0
-                   Q 3,${-3.5 + wingY * 0.45} -3,${-13 + wingY}
-                   Q -6,${-5 + wingY * 0.3} -11,0
-                   Q -6,${5 - wingY * 0.3} -3,${13 - wingY}
-                   Q 3,${3.5 - wingY * 0.45} 11,0 Z`;
-
-        b.path.setAttribute("d", d);
-        b.g.setAttribute("transform", `translate(${b.x.toFixed(1)}, ${b.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${b.scale.toFixed(2)})`);
       }
-
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
@@ -357,7 +399,9 @@
       function step(now) {
         const p = Math.min((now - t0) / rotDuration, 1);
         const ease = 1 - Math.pow(1 - p, 3);
-        map.setBearing(startBearing + (targetBearing - startBearing) * ease);
+        const bearing = startBearing + (targetBearing - startBearing) * ease;
+        map.setBearing(bearing);
+        updateSvgBirds(BD_CENTER, bearing, 1);
         syncLockedCallouts();
         updateHud(baseSec + (now - t0) / 1000, "Bangladesh (Locked)");
         if (p < 1) rotAnimId = requestAnimationFrame(step);
@@ -412,7 +456,7 @@
           });
         }
 
-        const flockCenter = updateSvgBirds(head, t) || head;
+        const flockCenter = updateSvgBirds(head, map.getBearing(), t) || head;
         const followTarget = [
           head[0] * 0.65 + flockCenter[0] * 0.35,
           head[1] * 0.65 + flockCenter[1] * 0.35
@@ -423,7 +467,7 @@
 
         map.jumpTo({ center: followTarget, zoom, pitch, bearing: 0 });
         syncLockedCallouts();
-        updateHud(elapsed / 1000, t < 0.5 ? "Following SVG Birds" : "Approaching BD");
+        updateHud(elapsed / 1000, t < 0.5 ? "Flock Flying" : "Approaching BD");
 
         if (t < 1) {
           animId = requestAnimationFrame(frame);
@@ -431,6 +475,7 @@
           applyCalloutTheme(2);
           bdCallout.classList.add("visible");
           map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
+          updateSvgBirds(BD_CENTER, 0, 1);
           syncLockedCallouts();
           smoothRotateToMinus25(duration / 1000);
         }
