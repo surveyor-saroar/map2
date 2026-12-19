@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - 3 Video Transitions (T1, T2, T3)</title>
+  <title>Cyprus to Bangladesh - Zoom, Smooth Zoom & Wipe Transitions</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -122,7 +122,7 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Cutscene Overlay (Previous grad-iris removed; T1, T2, T3 active) */
+    /* Cutscene Overlay */
     #cutsceneOverlay {
       position: fixed;
       inset: 0;
@@ -131,7 +131,7 @@
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.14s ease;
     }
     #cutsceneOverlay.active {
       opacity: 1;
@@ -143,77 +143,58 @@
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
-      will-change: transform, filter, opacity;
+      will-change: transform, filter, clip-path;
     }
 
-    /* T1 (video_1.mp4): Whip / Zoom-Blur Smash */
-    #cutsceneOverlay.t1-whip #cutsceneVideo {
-      animation: t1WhipZoomBlur 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    /* 1. Zoom Transition */
+    #cutsceneOverlay.t-zoom #cutsceneVideo {
+      clip-path: inset(0% 0% 0% 0%);
+      animation: zoomPunchTransition 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes t1WhipZoomBlur {
-      0%   { transform: scale(1.45) translateX(-6%); filter: blur(22px) brightness(1.35); }
-      45%  { transform: scale(1.14) translateX(2.5%);  filter: blur(9px)  brightness(1.15); }
-      100% { transform: scale(1.0)  translateX(0%);    filter: blur(0px)  brightness(1.0); }
-    }
-
-    /* T2 (video_2.mp4): Radial Zoom-Blur + Soft Dissolve */
-    #cutsceneOverlay.t2-dissolve #cutsceneVideo {
-      animation: t2RadialDissolve 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes t2RadialDissolve {
-      0%   { opacity: 0.15; transform: scale(1.32); filter: blur(24px) contrast(1.15); }
-      55%  { opacity: 0.85; transform: scale(1.08); filter: blur(7px)  contrast(1.05); }
-      100% { opacity: 1;    transform: scale(1.0);  filter: blur(0px)  contrast(1.0); }
-    }
-
-    .t2-flash {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    #cutsceneOverlay.t2-dissolve .t2-flash {
-      animation: t2FlashFade 0.9s ease-out forwards;
-    }
-    @keyframes t2FlashFade {
-      0%   { opacity: 0.85; transform: scale(0.8); }
-      100% { opacity: 0;    transform: scale(1.6); }
-    }
-
-    /* T3 (video_3.mp4): Ring Preloader Defocus Reveal */
-    #cutsceneOverlay.t3-ring #cutsceneVideo {
-      animation: t3RingFocus 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes t3RingFocus {
-      0%   { transform: scale(1.18); filter: blur(28px) brightness(0.32); }
-      62%  { transform: scale(1.06); filter: blur(10px) brightness(1.35); }
+    @keyframes zoomPunchTransition {
+      0%   { transform: scale(2.15); filter: blur(18px) brightness(1.35); }
+      45%  { transform: scale(1.22); filter: blur(6px)  brightness(1.12); }
       100% { transform: scale(1.0);  filter: blur(0px)  brightness(1.0); }
     }
 
-    .t3-ring-loader {
+    /* 2. Smooth Zoom Transition */
+    #cutsceneOverlay.t-smooth-zoom #cutsceneVideo {
+      clip-path: inset(0% 0% 0% 0%);
+      animation: smoothZoomTransition 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes smoothZoomTransition {
+      0%   { transform: scale(1.48); filter: blur(9px)  brightness(1.08); }
+      60%  { transform: scale(1.08); filter: blur(2px)  brightness(1.02); }
+      100% { transform: scale(1.0);  filter: blur(0px)  brightness(1.0); }
+    }
+
+    /* 3. Wipe Transition */
+    #cutsceneOverlay.t-wipe #cutsceneVideo {
+      transform: scale(1.04);
+      filter: blur(0px);
+      animation: wipeSweepTransition 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes wipeSweepTransition {
+      0%   { clip-path: inset(0% 100% 0% 0%); }
+      100% { clip-path: inset(0% 0% 0% 0%); }
+    }
+
+    .wipe-edge {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 84px;
-      height: 84px;
-      margin-left: -42px;
-      margin-top: -42px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.16);
-      border-top-color: #ffffff;
+      top: 0; bottom: 0;
+      width: 6px;
+      background: linear-gradient(180deg, transparent, #ffffff, var(--callout-accent), transparent);
+      box-shadow: 0 0 22px #ffffff;
       opacity: 0;
       pointer-events: none;
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
     }
-    #cutsceneOverlay.t3-ring .t3-ring-loader {
-      opacity: 1;
-      animation: t3SpinExpand 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #cutsceneOverlay.t-wipe .wipe-edge {
+      animation: wipeEdgeMove 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes t3SpinExpand {
-      0%   { transform: rotate(0deg)   scale(0.85); opacity: 0.95; }
-      70%  { transform: rotate(620deg) scale(1.12); opacity: 0.9; }
-      100% { transform: rotate(760deg) scale(2.4);  opacity: 0; }
+    @keyframes wipeEdgeMove {
+      0%   { left: 0%;   opacity: 1; }
+      92%  { left: 100%; opacity: 1; }
+      100% { left: 100%; opacity: 0; }
     }
 
     #soundUnlockBtn {
@@ -272,7 +253,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">T1 (Whip Blur)</span></div>
+    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">Zoom</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -280,17 +261,16 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ Auto Cycle (T1 → T2 → T3)</button>
-    <button class="btn" data-mode="0">T1 Whip Blur</button>
-    <button class="btn" data-mode="1">T2 Dissolve</button>
-    <button class="btn" data-mode="2">T3 Ring Focus</button>
+    <button class="btn" id="replayBtn">▶ Cycle (Zoom → Smooth Zoom → Wipe)</button>
+    <button class="btn" data-mode="0">Zoom</button>
+    <button class="btn" data-mode="1">Smooth Zoom</button>
+    <button class="btn" data-mode="2">Wipe</button>
   </div>
 
   <!-- Cutscene Overlay -->
   <div id="cutsceneOverlay">
     <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
-    <div class="t2-flash"></div>
-    <div class="t3-ring-loader"></div>
+    <div class="wipe-edge"></div>
   </div>
 
   <script>
@@ -299,9 +279,9 @@
     const CUTSCENE_VIDEO_SRC = "video011.mp4";
 
     const TRANSITIONS = [
-      { cls: "t1-whip",     label: "T1 (Whip Blur)" },
-      { cls: "t2-dissolve", label: "T2 (Dissolve)" },
-      { cls: "t3-ring",     label: "T3 (Ring Focus)" }
+      { cls: "t-zoom",        label: "Zoom" },
+      { cls: "t-smooth-zoom", label: "Smooth Zoom" },
+      { cls: "t-wipe",        label: "Wipe" }
     ];
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
@@ -373,6 +353,7 @@
     let activeModeIndex = 0;
     let autoCycle = true;
     let cycleStartTime = performance.now();
+    let runToken = 0;
 
     function updateHud(sec, target) {
       hudTime.textContent = `${sec.toFixed(2)}s`;
@@ -490,17 +471,19 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Cutscene + Real Sound Handling
     const overlay = document.getElementById("cutsceneOverlay");
     const videoEl = document.getElementById("cutsceneVideo");
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
     let cutsceneTimer = null;
     let cutsceneHudInterval = null;
+    let nextCycleTimer = null;
 
-    function clearCutscene() {
+    function clearTimers() {
       if (cutsceneTimer) clearTimeout(cutsceneTimer);
+      if (nextCycleTimer) clearTimeout(nextCycleTimer);
       if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
       cutsceneTimer = null;
+      nextCycleTimer = null;
       cutsceneHudInterval = null;
     }
 
@@ -526,10 +509,12 @@
       }
     });
 
-    function playVideoCutscene(modeIdx, onDone) {
-      clearCutscene();
+    function playVideoCutscene(modeIdx, token, onDone) {
+      if (cutsceneTimer) clearTimeout(cutsceneTimer);
+      if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
+
       const modeCls = TRANSITIONS[modeIdx % TRANSITIONS.length].cls;
-      overlay.classList.remove("t1-whip", "t2-dissolve", "t3-ring");
+      overlay.classList.remove("t-zoom", "t-smooth-zoom", "t-wipe");
       void overlay.offsetWidth;
       overlay.classList.add("active", modeCls);
 
@@ -538,15 +523,16 @@
       playWithRealSound();
 
       cutsceneHudInterval = setInterval(() => {
-        const elapsed = (performance.now() - cycleStartTime) / 1000;
-        updateHud(elapsed, "video011.mp4");
+        if (token !== runToken) return;
+        updateHud((performance.now() - cycleStartTime) / 1000, "video011.mp4");
       }, 100);
 
       cutsceneTimer = setTimeout(() => {
-        overlay.classList.remove("active", "t1-whip", "t2-dissolve", "t3-ring");
+        if (token !== runToken) return;
+        overlay.classList.remove("active", "t-zoom", "t-smooth-zoom", "t-wipe");
         soundUnlockBtn.style.display = "none";
         videoEl.pause();
-        clearCutscene();
+        if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
         if (onDone) onDone();
       }, CUTSCENE_DURATION_MS);
     }
@@ -561,7 +547,7 @@
     let animId = null;
     let rotAnimId = null;
 
-    function smoothRotateToMinus25(onComplete) {
+    function smoothRotateToMinus25(token, onComplete) {
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
       const targetBearing = -25;
@@ -569,6 +555,7 @@
       const t0 = performance.now();
 
       function step(now) {
+        if (token !== runToken) return;
         const p = Math.min((now - t0) / rotDuration, 1);
         const ease = 1 - Math.pow(1 - p, 3);
         const bearing = startBearing + (targetBearing - startBearing) * ease;
@@ -586,13 +573,14 @@
     }
 
     function runSequence(modeIdx = activeModeIndex) {
+      const token = ++runToken;
       activeModeIndex = modeIdx % TRANSITIONS.length;
       cycleStartTime = performance.now();
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      clearCutscene();
-      overlay.classList.remove("active", "t1-whip", "t2-dissolve", "t3-ring");
+      clearTimers();
+      overlay.classList.remove("active", "t-zoom", "t-smooth-zoom", "t-wipe");
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -613,6 +601,7 @@
       updateHud(0, "Cyprus");
 
       function frame(now) {
+        if (token !== runToken) return;
         const elapsed = now - cycleStartTime;
         const t = Math.min(elapsed / MAP_DURATION_MS, 1);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -654,13 +643,15 @@
           updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
           syncLockedCallouts();
 
-          smoothRotateToMinus25(() => {
-            playVideoCutscene(activeModeIndex, () => {
+          smoothRotateToMinus25(token, () => {
+            playVideoCutscene(activeModeIndex, token, () => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
               if (autoCycle) {
-                setTimeout(() => runSequence((activeModeIndex + 1) % TRANSITIONS.length), 1200);
+                nextCycleTimer = setTimeout(() => {
+                  if (token === runToken) runSequence((activeModeIndex + 1) % TRANSITIONS.length);
+                }, 1200);
               }
             });
           });
