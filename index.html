@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Map + video011.mp4 (Real Sound)</title>
+  <title>Cyprus to Bangladesh - 7s Map + 8s Video (Real Sound)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -122,7 +122,7 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Cutscene Overlay (video011.mp4 - Real Sound) */
+    /* Glow / Particle Matte Reveal + Camera Zoom Blur Overlay */
     #cutsceneOverlay {
       position: fixed;
       inset: 0;
@@ -143,52 +143,68 @@
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
-      filter: blur(28px) brightness(0.25) contrast(1.1);
-      transform: scale(1.16);
+      transform: scale(1.18);
+      filter: blur(18px) brightness(1.25);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.2) 24%, transparent 34%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.2) 24%, transparent 34%);
     }
 
-    #cutsceneOverlay.phase-focus #cutsceneVideo {
-      animation: blurToFocus 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes blurToFocus {
-      0%   { filter: blur(28px) brightness(0.25) contrast(1.1); transform: scale(1.16); }
-      100% { filter: blur(0px) brightness(1.04) contrast(1.06); transform: scale(1.0); }
+    #cutsceneOverlay.reveal-active #cutsceneVideo {
+      animation: matteZoomBlurReveal 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    #cutsceneOverlay.phase-whip #cutsceneVideo {
-      animation: zoomWhipImpact 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes zoomWhipImpact {
-      0%   { transform: scale(1.0);  filter: blur(0px) brightness(1.04); }
-      38%  { transform: scale(1.24) scaleX(1.12); filter: blur(12px) brightness(1.35); }
-      100% { transform: scale(1.0);  filter: blur(0px) brightness(1.0); }
+    @keyframes matteZoomBlurReveal {
+      0% {
+        transform: scale(1.22);
+        filter: blur(22px) brightness(1.45);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.35) 18%, transparent 28%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.35) 18%, transparent 28%);
+      }
+      55% {
+        transform: scale(1.09);
+        filter: blur(7px) brightness(1.18);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, rgba(0,0,0,0.75) 82%, transparent 100%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 58%, rgba(0,0,0,0.75) 82%, transparent 100%);
+      }
+      82% {
+        transform: scale(1.04);
+        filter: blur(2px) brightness(1.06);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
+      }
+      100% {
+        transform: scale(1.0);
+        filter: blur(0px) brightness(1.0);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
+      }
     }
 
-    .motion-smear {
+    .matte-glow-ring {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 240, 190, 0.0) 15%,
-        rgba(255, 245, 210, 0.38) 50%,
-        rgba(255, 240, 190, 0.0) 85%,
-        transparent 100%
-      );
+      left: 50%;
+      top: 50%;
+      width: 140px;
+      height: 140px;
+      transform: translate(-50%, -50%) scale(0.4);
+      border-radius: 50%;
+      border: 3px solid rgba(255, 224, 130, 0.95);
+      box-shadow:
+        0 0 36px rgba(255, 210, 90, 0.85),
+        inset 0 0 28px rgba(255, 255, 255, 0.45);
       opacity: 0;
-      mix-blend-mode: screen;
       pointer-events: none;
     }
-    #cutsceneOverlay.phase-whip .motion-smear {
-      animation: smearPunch 0.75s ease-out forwards;
+    #cutsceneOverlay.reveal-active .matte-glow-ring {
+      animation: glowRingExpand 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes smearPunch {
-      0%   { opacity: 0; transform: translateX(-18%) scaleX(1.2); }
-      40%  { opacity: 0.9; transform: translateX(0%) scaleX(1.5); }
-      100% { opacity: 0; transform: translateX(18%) scaleX(1.0); }
+    @keyframes glowRingExpand {
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+      70%  { opacity: 0.65; transform: translate(-50%, -50%) scale(5.5); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(9.5); }
     }
 
-    #burstCanvas {
+    #matteCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -196,31 +212,6 @@
       pointer-events: none;
     }
 
-    .cutscene-title {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%) scale(0.82);
-      color: #fff7dc;
-      font-size: clamp(32px, 6.5vw, 84px);
-      font-weight: 900;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      text-shadow:
-        0 0 18px rgba(255, 215, 110, 0.85),
-        0 0 42px rgba(255, 255, 255, 0.45),
-        0 6px 24px rgba(0, 0, 0, 0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      white-space: nowrap;
-    }
-    .cutscene-title.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.04);
-    }
-
-    /* Autoplay sound unlock prompt if browser blocks unmuted play */
     #soundUnlockBtn {
       position: fixed;
       top: 16px;
@@ -284,19 +275,21 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → 4s Video)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → 8s Video)</button>
   </div>
 
-  <!-- Cutscene Overlay (Real Sound) -->
+  <!-- Glow / Particle Matte Reveal + Camera Zoom Blur Overlay -->
   <div id="cutsceneOverlay">
     <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
-    <div class="motion-smear"></div>
-    <canvas id="burstCanvas"></canvas>
-    <div id="cutsceneTitle" class="cutscene-title">IJAZAT DE DE</div>
+    <div class="matte-glow-ring"></div>
+    <canvas id="matteCanvas"></canvas>
   </div>
 
   <script>
+    const MAP_DURATION_MS = 7000;      // ৭ সেকেন্ড ম্যাপ
+    const CUTSCENE_DURATION_MS = 8000; // ৮ সেকেন্ড ভিডিও
     const CUTSCENE_VIDEO_SRC = "video011.mp4";
+
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
       ? `https://api.maptiler.com/maps/basic-v2/style.json?key=${MAPTILER_KEY}`
@@ -477,73 +470,78 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Cutscene + Real Sound Handling
+    // Glow / Particle Matte Reveal Canvas
     const overlay = document.getElementById("cutsceneOverlay");
     const videoEl = document.getElementById("cutsceneVideo");
-    const titleEl = document.getElementById("cutsceneTitle");
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
-    const burstCanvas = document.getElementById("burstCanvas");
-    const bCtx = burstCanvas.getContext("2d");
-    let burstRaf = null;
-    let cutsceneTimers = [];
+    const matteCanvas = document.getElementById("matteCanvas");
+    const mCtx = matteCanvas.getContext("2d");
+    let matteRaf = null;
+    let cutsceneTimer = null;
+    let cutsceneHudInterval = null;
 
-    function resizeBurst() {
+    function resizeMatte() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      burstCanvas.width = window.innerWidth * dpr;
-      burstCanvas.height = window.innerHeight * dpr;
-      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      matteCanvas.width = window.innerWidth * dpr;
+      matteCanvas.height = window.innerHeight * dpr;
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resizeBurst();
-    window.addEventListener("resize", resizeBurst);
+    resizeMatte();
+    window.addEventListener("resize", resizeMatte);
 
-    function triggerParticleBurst() {
-      if (burstRaf) cancelAnimationFrame(burstRaf);
+    function triggerGlowMatteParticles() {
+      if (matteRaf) cancelAnimationFrame(matteRaf);
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight / 2;
-      const particles = Array.from({ length: 130 }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / 130 + (Math.random() - 0.5) * 0.25;
-        const speed = 2.5 + Math.random() * 8.5;
-        const isRing = i % 3 === 0;
+      const particles = Array.from({ length: 140 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 140 + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 7.5;
         return {
-          x: cx, y: cy,
-          vx: Math.cos(angle) * (isRing ? speed * 1.15 : speed * 0.7),
-          vy: Math.sin(angle) * (isRing ? speed * 1.15 : speed * 0.7),
-          size: 1.5 + Math.random() * 3.8,
+          x: cx + Math.cos(angle) * (10 + Math.random() * 35),
+          y: cy + Math.sin(angle) * (10 + Math.random() * 35),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.4 + Math.random() * 3.4,
           alpha: 1,
-          decay: 0.015 + Math.random() * 0.018,
-          gold: Math.random() > 0.35
+          decay: 0.012 + Math.random() * 0.014,
+          warm: Math.random() > 0.3
         };
       });
 
       function draw() {
-        bCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        mCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         let alive = false;
         for (const p of particles) {
           if (p.alpha <= 0.02) continue;
           alive = true;
-          p.x += p.vx; p.y += p.vy;
-          p.vx *= 0.96; p.vy *= 0.96;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.965;
+          p.vy *= 0.965;
           p.alpha -= p.decay;
 
-          bCtx.save();
-          bCtx.globalAlpha = Math.max(0, p.alpha);
-          bCtx.fillStyle = p.gold ? "#ffd86b" : "#ffffff";
-          bCtx.shadowColor = p.gold ? "#fbbf24" : "#fef9c3";
-          bCtx.shadowBlur = 10;
-          bCtx.beginPath();
-          bCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          bCtx.fill();
-          bCtx.restore();
+          mCtx.save();
+          mCtx.globalAlpha = Math.max(0, p.alpha);
+          mCtx.fillStyle = p.warm ? "#fde68a" : "#f8fafc";
+          mCtx.shadowColor = p.warm ? "#f59e0b" : "#e2e8f0";
+          mCtx.shadowBlur = 12;
+          mCtx.beginPath();
+          mCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.restore();
         }
-        if (alive) burstRaf = requestAnimationFrame(draw);
+        if (alive) matteRaf = requestAnimationFrame(draw);
       }
-      burstRaf = requestAnimationFrame(draw);
+      matteRaf = requestAnimationFrame(draw);
     }
 
-    function clearCutsceneTimers() {
-      cutsceneTimers.forEach(clearTimeout);
-      cutsceneTimers = [];
-      if (burstRaf) cancelAnimationFrame(burstRaf);
+    function clearCutscene() {
+      if (cutsceneTimer) clearTimeout(cutsceneTimer);
+      if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
+      cutsceneTimer = null;
+      cutsceneHudInterval = null;
+      if (matteRaf) cancelAnimationFrame(matteRaf);
+      mCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
 
     async function playWithRealSound() {
@@ -569,37 +567,33 @@
     });
 
     function playVideoCutscene(onDone) {
-      clearCutsceneTimers();
-      overlay.classList.remove("phase-focus", "phase-whip");
-      titleEl.classList.remove("show");
+      clearCutscene();
+      overlay.classList.remove("reveal-active");
       overlay.classList.add("active");
 
       videoEl.src = CUTSCENE_VIDEO_SRC;
       videoEl.currentTime = 0;
       playWithRealSound();
 
-      requestAnimationFrame(() => overlay.classList.add("phase-focus"));
-      updateHud(7.0, "video011.mp4 (Audio)");
+      requestAnimationFrame(() => {
+        overlay.classList.add("reveal-active");
+        triggerGlowMatteParticles();
+      });
 
-      cutsceneTimers.push(setTimeout(() => {
-        triggerParticleBurst();
-        titleEl.classList.add("show");
-        updateHud(8.2, "Sparkle Reveal");
-      }, 1200));
+      const vStart = performance.now();
+      cutsceneHudInterval = setInterval(() => {
+        const vElapsed = Math.min((performance.now() - vStart) / 1000, CUTSCENE_DURATION_MS / 1000);
+        updateHud(MAP_DURATION_MS / 1000 + vElapsed, "video011.mp4 (8s)");
+      }, 100);
 
-      cutsceneTimers.push(setTimeout(() => {
-        titleEl.classList.remove("show");
-        overlay.classList.remove("phase-focus");
-        overlay.classList.add("phase-whip");
-        updateHud(10.1, "Zoom Whip Impact");
-      }, 3100));
-
-      cutsceneTimers.push(setTimeout(() => {
-        overlay.classList.remove("active", "phase-focus", "phase-whip");
+      // ৮ সেকেন্ড পর আবার ম্যাপে ফিরে যাওয়া
+      cutsceneTimer = setTimeout(() => {
+        overlay.classList.remove("active", "reveal-active");
         soundUnlockBtn.style.display = "none";
         videoEl.pause();
+        clearCutscene();
         if (onDone) onDone();
-      }, 4000));
+      }, CUTSCENE_DURATION_MS);
     }
 
     const fullArc = turf.greatCircle(
@@ -616,7 +610,7 @@
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
       const targetBearing = -25;
-      const rotDuration = 1200;
+      const rotDuration = 1000;
       const t0 = performance.now();
 
       function step(now) {
@@ -639,10 +633,9 @@
     function runSequence() {
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      clearCutsceneTimers();
-      overlay.classList.remove("active", "phase-focus", "phase-whip");
+      clearCutscene();
+      overlay.classList.remove("active", "reveal-active");
       soundUnlockBtn.style.display = "none";
-      titleEl.classList.remove("show");
 
       applyCalloutTheme(0);
       bdCallout.classList.remove("visible");
@@ -661,13 +654,12 @@
       resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
 
-      const duration = 7000;
       const startTime = performance.now();
       let lastTheme = 0;
 
       function frame(now) {
         const elapsed = now - startTime;
-        const t = Math.min(elapsed / duration, 1);
+        const t = Math.min(elapsed / MAP_DURATION_MS, 1);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
         const themeIdx = t < 0.45 ? 0 : t < 0.9 ? 1 : 2;
@@ -710,11 +702,11 @@
           updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
           syncLockedCallouts();
 
-          smoothRotateToMinus25(duration / 1000, () => {
+          smoothRotateToMinus25(MAP_DURATION_MS / 1000, () => {
             playVideoCutscene(() => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 900 });
               syncLockedCallouts();
-              updateHud(11.0, "Back to Map");
+              updateHud((MAP_DURATION_MS + CUTSCENE_DURATION_MS) / 1000, "Back to Map");
             });
           });
         }
