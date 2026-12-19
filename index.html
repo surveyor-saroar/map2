@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Spaced SVG Bird Flock</title>
+  <title>Cyprus to Bangladesh - Directional SVG Bird Stream</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -20,7 +20,6 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* SVG Bird Flock Overlay */
     #birdLayer {
       position: fixed;
       inset: 0;
@@ -31,7 +30,6 @@
       overflow: visible;
     }
 
-    /* Center-locked Callouts */
     #calloutLayer {
       position: fixed;
       inset: 0;
@@ -39,7 +37,6 @@
       z-index: 20;
     }
 
-    /* Top-left HUD Panel */
     .hud-panel {
       position: fixed;
       top: 16px;
@@ -75,7 +72,6 @@
     .hud-label { color: #cbd5e1; }
     .hud-val { color: #ffffff; font-weight: 700; }
 
-    /* Replay Button */
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
       z-index: 30;
@@ -89,7 +85,6 @@
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
 
-    /* Reference-Style Callout */
     .ref-callout {
       position: fixed;
       left: 0; top: 0;
@@ -131,7 +126,7 @@
 <body>
   <div id="map"></div>
 
-  <!-- Spaced Monochrome SVG Bird Flock -->
+  <!-- Directional Diagonal SVG Bird Stream -->
   <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
 
   <!-- Locked Callouts -->
@@ -172,7 +167,7 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (SVG Flock + 5s + -25°)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (Directional Flock + 5s + -25°)</button>
   </div>
 
   <script>
@@ -249,44 +244,40 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // Spaced Monochrome SVG Birds (inspired by reference silhouette wings)
+    // Reference-inspired diagonal stream (Birds flying.png) facing flight direction
     const SVG_NS = "http://www.w3.org/2000/svg";
     const birdLayer = document.getElementById("birdLayer");
-    const BIRD_COUNT = 36;
-    const MIN_SPACING_PX = 36; // প্রতিটি পাখির মাঝে ন্যূনতম দূরত্ব
+    const BIRD_COUNT = 32;
+    const MIN_SPACING_PX = 34;
     let svgBirds = [];
 
     function initSvgBirds() {
       birdLayer.innerHTML = "";
-      const cols = 9;
-      const rows = Math.ceil(BIRD_COUNT / cols);
-
       svgBirds = Array.from({ length: BIRD_COUNT }, (_, i) => {
         const g = document.createElementNS(SVG_NS, "g");
         const path = document.createElementNS(SVG_NS, "path");
         path.setAttribute("fill", "#0b1120");
         path.setAttribute("stroke", "#f8fafc");
-        path.setAttribute("stroke-width", "0.45");
+        path.setAttribute("stroke-width", "0.4");
         path.setAttribute("stroke-opacity", "0.45");
         g.appendChild(path);
         birdLayer.appendChild(g);
 
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        // Stratified grid slots so birds naturally stay well-spaced
-        const slotX = ((col - (cols - 1) / 2) * 1.15) + ((i % 2) * 0.25 - 0.12);
-        const slotY = ((row - (rows - 1) / 2) * 0.95) + (((i * 3) % 5) * 0.08 - 0.16);
+        // Along-track (ahead/behind) + cross-track (diagonal spread)
+        const progressRank = i / (BIRD_COUNT - 1); // 0 = rear/tail, 1 = lead birds
+        const alongOffset = (progressRank - 0.5) * 230;
+        const spreadBand = ((i % 4) - 1.5) * 34 + Math.sin(i * 1.9) * 14;
 
         return {
           g,
           path,
           x: 0, y: 0,
           vx: 0, vy: 0,
-          slotX,
-          slotY,
-          scale: 0.72 + (i % 4) * 0.16,
-          phase: i * 0.55,
-          flapSpeed: 0.24 + (i % 5) * 0.03
+          alongOffset,
+          spreadBand,
+          scale: 0.58 + progressRank * 0.52, // সামনে একটু বড়, পেছনে একটু ছোট (depth)
+          phase: i * 0.62,
+          flapSpeed: 0.22 + (i % 5) * 0.03
         };
       });
     }
@@ -294,30 +285,43 @@
     function resetBirdsAt(lngLat) {
       const p = map.project(lngLat);
       for (const b of svgBirds) {
-        b.x = p.x + b.slotX * 38;
-        b.y = p.y + b.slotY * 34;
+        b.x = p.x + b.alongOffset * 0.35;
+        b.y = p.y + b.spreadBand * 0.35;
         b.vx = 0;
-        b.vy = -1.5;
+        b.vy = 0;
       }
     }
 
-    function updateSvgBirds(headLngLat, bearingDeg, t) {
+    function updateSvgBirds(headLngLat, nextLngLat, t) {
       const headPx = map.project(headLngLat);
-      // হঠাৎ ম্যাপ থেকে ওপরে উঠে শেষে বাংলাদেশের আকাশে নেমে আসা
-      const altitudePx = -110 * Math.sin(t * Math.PI);
-      const rad = (bearingDeg * Math.PI) / 180;
+      const nextPx = map.project(nextLngLat);
 
-      // 1. Target formation in screen space (rotated with camera, spaced across sky)
+      // গন্তব্যের দিকে (বাংলাদেশের দিকে) উড়ন্ত ভেক্টর
+      let dxDir = nextPx.x - headPx.x;
+      let dyDir = nextPx.y - headPx.y;
+      const len = Math.hypot(dxDir, dyDir) || 1;
+      dxDir /= len;
+      dyDir /= len;
+
+      // লম্ব ভেক্টর (ডায়াগোনাল ফ্লকের প্রস্থ)
+      const perpX = -dyDir;
+      const perpY = dxDir;
+
+      const flightAngleDeg = (Math.atan2(dyDir, dxDir) * 180) / Math.PI;
+      const altitudeLift = -85 * Math.sin(t * Math.PI);
+
+      // 1. Stream targets aligned strictly with flight vector (never facing the viewer)
       const targets = svgBirds.map((b, i) => {
-        const wave = Math.sin(t * Math.PI * 2 + b.phase) * 12;
-        const localX = b.slotX * 66 + Math.cos(t * 4 + i) * 6;
-        const localY = b.slotY * 54 + wave + altitudePx;
-        const rx = localX * Math.cos(rad) - localY * Math.sin(rad);
-        const ry = localX * Math.sin(rad) + localY * Math.cos(rad);
-        return { x: headPx.x + rx, y: headPx.y + ry };
+        const wave = Math.sin(t * Math.PI * 2.5 + b.phase) * 9;
+        const along = b.alongOffset + Math.cos(t * 5 + i) * 7;
+        const across = b.spreadBand + wave;
+        return {
+          x: headPx.x + dxDir * along + perpX * across,
+          y: headPx.y + dyDir * along + perpY * across + altitudeLift
+        };
       });
 
-      // 2. Separation steering so birds never overlap
+      // 2. Separation steering so birds stay spaced apart
       for (let i = 0; i < svgBirds.length; i++) {
         const a = svgBirds[i];
         let sepX = 0;
@@ -331,44 +335,41 @@
           const dist = Math.hypot(dx, dy) || 0.001;
           if (dist < MIN_SPACING_PX) {
             const push = (MIN_SPACING_PX - dist) / MIN_SPACING_PX;
-            sepX += (dx / dist) * push * 2.2;
-            sepY += (dy / dist) * push * 2.2;
+            sepX += (dx / dist) * push * 2.1;
+            sepY += (dy / dist) * push * 2.1;
           }
         }
 
-        a.vx += (targets[i].x - a.x) * 0.032 + sepX;
-        a.vy += (targets[i].y - a.y) * 0.032 + sepY;
-        a.vx *= 0.84;
-        a.vy *= 0.84;
+        a.vx += (targets[i].x - a.x) * 0.045 + sepX;
+        a.vy += (targets[i].y - a.y) * 0.045 + sepY;
+        a.vx *= 0.82;
+        a.vy *= 0.82;
 
         a.x += a.vx;
         a.y += a.vy;
         a.phase += a.flapSpeed;
 
-        // Reference-style curved gull/eagle silhouette with animated wing sweep
+        // Profile/side-angled flying silhouette (+X = nose facing Bangladesh)
         const flap = Math.sin(a.phase);
-        const tipY = -10 + flap * 7.5;
-        const archY = -16 + flap * 6;
-        const bodyY = 5 + flap * 1.5;
+        const wingLift = -14 + flap * 8.5;
+        const tailDrop = 4 + flap * 1.5;
 
-        const d = `M -20,${tipY}
-                   Q -11,${archY} -3,${-3 + flap * 2}
-                   Q 0,-5 3,${-3 + flap * 2}
-                   Q 11,${archY} 20,${tipY}
-                   Q 12,${1 + flap * 2} 3,${bodyY}
-                   L 0,9
-                   L -3,${bodyY}
-                   Q -12,${1 + flap * 2} -20,${tipY} Z`;
+        const d = `M 16,-1
+                   Q 6,-4 0,-2
+                   Q -6,${wingLift} -14,${wingLift * 0.65}
+                   Q -10,1 -5,2
+                   L -17,${tailDrop}
+                   L -8,4
+                   Q 3,4 16,-1 Z`;
 
-        const bank = Math.max(-18, Math.min(18, a.vx * 0.35));
+        const pitchTilt = Math.max(-14, Math.min(14, flap * 10));
         a.path.setAttribute("d", d);
         a.g.setAttribute(
           "transform",
-          `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${bank.toFixed(1)}) scale(${a.scale.toFixed(2)})`
+          `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${(flightAngleDeg + pitchTilt).toFixed(1)}) scale(${a.scale.toFixed(2)})`
         );
       }
 
-      // Compute flock center in lngLat for camera follow
       let sumLng = 0;
       let sumLat = 0;
       for (const b of svgBirds) {
@@ -401,7 +402,7 @@
         const ease = 1 - Math.pow(1 - p, 3);
         const bearing = startBearing + (targetBearing - startBearing) * ease;
         map.setBearing(bearing);
-        updateSvgBirds(BD_CENTER, bearing, 1);
+        updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
         syncLockedCallouts();
         updateHud(baseSec + (now - t0) / 1000, "Bangladesh (Locked)");
         if (p < 1) rotAnimId = requestAnimationFrame(step);
@@ -445,9 +446,10 @@
           applyCalloutTheme(themeIdx);
         }
 
-        const count = Math.max(2, Math.floor(ease * arcCoords.length));
-        const currentCoords = arcCoords.slice(0, count);
+        const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
+        const currentCoords = arcCoords.slice(0, idx + 1);
         const head = currentCoords[currentCoords.length - 1];
+        const nextHead = arcCoords[Math.min(arcCoords.length - 1, idx + 4)];
 
         if (routeSrc) {
           routeSrc.setData({
@@ -456,7 +458,7 @@
           });
         }
 
-        const flockCenter = updateSvgBirds(head, map.getBearing(), t) || head;
+        const flockCenter = updateSvgBirds(head, nextHead, t) || head;
         const followTarget = [
           head[0] * 0.65 + flockCenter[0] * 0.35,
           head[1] * 0.65 + flockCenter[1] * 0.35
@@ -467,7 +469,7 @@
 
         map.jumpTo({ center: followTarget, zoom, pitch, bearing: 0 });
         syncLockedCallouts();
-        updateHud(elapsed / 1000, t < 0.5 ? "Flock Flying" : "Approaching BD");
+        updateHud(elapsed / 1000, t < 0.5 ? "Flock Heading East" : "Approaching BD");
 
         if (t < 1) {
           animId = requestAnimationFrame(frame);
@@ -475,7 +477,7 @@
           applyCalloutTheme(2);
           bdCallout.classList.add("visible");
           map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
-          updateSvgBirds(BD_CENTER, 0, 1);
+          updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
           syncLockedCallouts();
           smoothRotateToMinus25(duration / 1000);
         }
