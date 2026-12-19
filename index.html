@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Colorful Flock & Locked Callouts</title>
+  <title>Cyprus to Bangladesh - SVG Bird Flock</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -10,7 +10,7 @@
   <style>
     :root {
       --callout-accent: #c084fc;
-      --callout-glow: rgba(192, 132, 252, 0.55);
+      --callout-glow: rgba(192, 132, 252, 0.5);
       --callout-bg: rgba(18, 12, 32, 0.9);
     }
 
@@ -20,17 +20,18 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* পাখির ঝাঁকের ওভারলে ক্যানভাস */
-    #flockCanvas {
+    /* SVG Bird Flock Overlay */
+    #birdLayer {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 15;
+      overflow: visible;
     }
 
-    /* সেন্টারে লক থাকা কলআউট লেয়ার */
+    /* Center-locked Callouts */
     #calloutLayer {
       position: fixed;
       inset: 0;
@@ -38,7 +39,7 @@
       z-index: 20;
     }
 
-    /* বাম পাশের কোনায় HUD প্যানেল */
+    /* Top-left HUD Panel */
     .hud-panel {
       position: fixed;
       top: 16px;
@@ -74,10 +75,10 @@
     .hud-label { color: #cbd5e1; }
     .hud-val { color: #ffffff; font-weight: 700; }
 
-    /* নিচের কন্ট্রোল */
+    /* Replay Button */
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px;
+      z-index: 30;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
@@ -88,11 +89,10 @@
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
 
-    /* রেফারেন্স স্টাইল কলআউট (সেন্টারে লকড) */
+    /* Reference-Style Callout */
     .ref-callout {
       position: fixed;
-      left: 0;
-      top: 0;
+      left: 0; top: 0;
       display: flex;
       align-items: center;
       pointer-events: none;
@@ -101,55 +101,40 @@
       transition: opacity 0.45s ease;
       will-change: transform, opacity;
     }
-    .ref-callout.visible {
-      opacity: 1;
-    }
+    .ref-callout.visible { opacity: 1; }
     .ref-svg {
-      width: 140px;
-      height: 96px;
-      overflow: visible;
-      flex-shrink: 0;
+      width: 140px; height: 96px;
+      overflow: visible; flex-shrink: 0;
       filter: drop-shadow(0 0 8px var(--callout-glow));
-      transition: filter 0.5s ease;
     }
-    .ref-stroke {
-      stroke: var(--callout-accent);
-      transition: stroke 0.5s ease;
-    }
-    .ref-fill {
-      fill: var(--callout-accent);
-      transition: fill 0.5s ease;
-    }
+    .ref-stroke { stroke: var(--callout-accent); transition: stroke 0.5s ease; }
+    .ref-fill { fill: var(--callout-accent); transition: fill 0.5s ease; }
     .ref-text {
-      margin-left: 6px;
-      margin-top: -18px;
+      margin-left: 6px; margin-top: -18px;
       background: var(--callout-bg);
       border-left: 2.5px solid var(--callout-accent);
       padding: 6px 12px;
       border-radius: 0 8px 8px 0;
       backdrop-filter: blur(6px);
-      max-width: 235px;
       transition: border-color 0.5s ease;
     }
     .ref-heading {
-      color: #f8fafc;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      line-height: 1.15;
+      color: #f8fafc; font-size: 17px;
+      font-weight: 800; letter-spacing: 0.6px; line-height: 1.15;
     }
     .ref-sub {
-      color: #e2e8f0;
-      font-size: 11.5px;
-      line-height: 1.35;
-      margin-top: 4px;
+      color: #e2e8f0; font-size: 11.5px;
+      line-height: 1.35; margin-top: 4px;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <canvas id="flockCanvas"></canvas>
 
+  <!-- Pure SVG Bird Flock Layer -->
+  <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- Locked Callouts -->
   <div id="calloutLayer">
     <div id="cyprusCallout" class="ref-callout visible">
       <svg class="ref-svg" viewBox="0 0 140 96">
@@ -158,8 +143,8 @@
         <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
       </svg>
       <div class="ref-text">
-        <div class="ref-heading">সাইপ্রাস</div>
-        <div class="ref-sub">যাত্রা শুরু • পূর্ব ভূমধ্যসাগর</div>
+        <div class="ref-heading">Cyprus</div>
+        <div class="ref-sub">Departure • Eastern Mediterranean</div>
       </div>
     </div>
 
@@ -170,24 +155,24 @@
         <polygon class="ref-fill" points="103,82 114,82 134,12 123,12" />
       </svg>
       <div class="ref-text">
-        <div class="ref-heading">বাংলাদেশ</div>
-        <div class="ref-sub">গন্তব্য • দক্ষিণ এশিয়া</div>
+        <div class="ref-heading">Bangladesh</div>
+        <div class="ref-sub">Arrival • South Asia</div>
       </div>
     </div>
   </div>
 
-  <!-- বাম পাশের কোনায় HUD -->
+  <!-- HUD Panel -->
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
-    <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
-    <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
-    <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
-    <div class="hud-row"><span class="hud-label">রোটেশন (Rot):</span><span class="hud-val" id="hudRot">0.0°</span></div>
+    <div class="hud-row"><span class="hud-label">Time:</span><span class="hud-val" id="hudTime">0.00s</span></div>
+    <div class="hud-row"><span class="hud-label">Target:</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
+    <div class="hud-row"><span class="hud-label">Pitch (Z):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
+    <div class="hud-row"><span class="hud-label">Zoom:</span><span class="hud-val" id="hudZoom">6.50</span></div>
+    <div class="hud-row"><span class="hud-label">Rotation:</span><span class="hud-val" id="hudRot">0.0°</span></div>
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (পাখির ঝাঁক + 5s + -25°)</button>
+    <button class="btn" id="replayBtn">▶ Replay (SVG Flock + 5s + -25°)</button>
   </div>
 
   <script>
@@ -220,12 +205,10 @@
       antialias: true
     });
 
-    // কলআউট কালার থিম (যাত্রার ধাপ অনুযায়ী পরিবর্তন হবে)
     const COLOR_THEMES = [
-      { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.55)", bg: "rgba(18, 12, 32, 0.90)" }, // লাইলাক
-      { accent: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)",  bg: "rgba(10, 24, 38, 0.90)" }, // স্কাই ব্লু
-      { accent: "#fb7185", glow: "rgba(251, 113, 133, 0.55)", bg: "rgba(36, 13, 24, 0.90)" }, // কোরাল রোজ
-      { accent: "#34d399", glow: "rgba(52, 211, 153, 0.55)",  bg: "rgba(11, 33, 27, 0.90)" }  // এমারল্ড (বাংলাদেশ)
+      { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.50)", bg: "rgba(18, 12, 32, 0.90)" },
+      { accent: "#38bdf8", glow: "rgba(56, 189, 248, 0.50)",  bg: "rgba(10, 24, 38, 0.90)" },
+      { accent: "#34d399", glow: "rgba(52, 211, 153, 0.50)",  bg: "rgba(11, 33, 27, 0.90)" }
     ];
 
     function applyCalloutTheme(index) {
@@ -235,7 +218,6 @@
       document.documentElement.style.setProperty("--callout-bg", theme.bg);
     }
 
-    // কলআউট দুটিকে দেশের সেন্টারে লক রাখা
     const cyprusCallout = document.getElementById("cyprusCallout");
     const bdCallout = document.getElementById("bdCallout");
 
@@ -244,18 +226,15 @@
       const pBd = map.project(BD_CENTER);
       const rot = map.getBearing();
 
-      // পয়েন্ট (14, 82) দেশের সেন্টারে লক থাকে এবং ম্যাপের রোটেশনের সাথে সামঞ্জস্যপূর্ণ থাকে
       cyprusCallout.style.transform =
-        `translate3d(${(pCy.x - 14).toFixed(1)}px, ${(pCy.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.25).toFixed(1)}deg)`;
-
+        `translate3d(${(pCy.x - 14).toFixed(1)}px, ${(pCy.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.2).toFixed(1)}deg)`;
       bdCallout.style.transform =
-        `translate3d(${(pBd.x - 14).toFixed(1)}px, ${(pBd.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.25).toFixed(1)}deg)`;
+        `translate3d(${(pBd.x - 14).toFixed(1)}px, ${(pBd.y - 82).toFixed(1)}px, 0) rotate(${(rot * 0.2).toFixed(1)}deg)`;
     }
 
     map.on("move", syncLockedCallouts);
     map.on("render", syncLockedCallouts);
 
-    // HUD refs
     const hudTime = document.getElementById("hudTime");
     const hudTarget = document.getElementById("hudTarget");
     const hudPitch = document.getElementById("hudPitch");
@@ -270,96 +249,92 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // রঙিন পাখির ঝাঁক (Canvas)
-    const canvas = document.getElementById("flockCanvas");
-    const ctx = canvas.getContext("2d");
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    // Pure SVG Bird Flock (Monochrome Dark Slate Silhouettes)
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const birdLayer = document.getElementById("birdLayer");
+    const BIRD_COUNT = 28;
+    let svgBirds = [];
 
-    const BIRD_COLORS = ["#f472b6", "#c084fc", "#38bdf8", "#facc15", "#34d399", "#fb7185", "#fb923c"];
-    let birds = [];
-    let flockActive = false;
+    function initSvgBirds() {
+      birdLayer.innerHTML = "";
+      svgBirds = Array.from({ length: BIRD_COUNT }, (_, i) => {
+        const g = document.createElementNS(SVG_NS, "g");
+        const path = document.createElementNS(SVG_NS, "path");
+        // Subtle monochrome shade variation only (dark slate / charcoal)
+        const shades = ["#0f172a", "#1e293b", "#334155"];
+        path.setAttribute("fill", shades[i % shades.length]);
+        path.setAttribute("stroke", "#f8fafc");
+        path.setAttribute("stroke-width", "0.4");
+        path.setAttribute("stroke-opacity", "0.55");
+        g.appendChild(path);
+        birdLayer.appendChild(g);
 
-    function spawnFlock(originLngLat) {
-      const origin = map.project(originLngLat);
-      birds = Array.from({ length: 42 }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.4;
-        const spread = 12 + Math.random() * 34;
         return {
-          x: origin.x + Math.cos(angle) * spread,
-          y: origin.y + Math.sin(angle) * spread,
-          zLift: 0, // হঠাৎ উপরে ওঠার অফসেট
-          vx: (Math.random() - 0.5) * 2,
-          vy: -2.5 - Math.random() * 2.5,
-          wingPhase: Math.random() * Math.PI * 2,
-          size: 7 + Math.random() * 6,
-          color: BIRD_COLORS[i % BIRD_COLORS.length],
-          offsetLng: (Math.random() - 0.5) * 2.2,
-          offsetLat: (Math.random() - 0.5) * 1.6
+          g,
+          path,
+          x: 0, y: 0,
+          vx: 0, vy: 0,
+          scale: 0.75 + Math.random() * 0.7,
+          phase: Math.random() * Math.PI * 2,
+          flapSpeed: 0.28 + Math.random() * 0.16,
+          offsetLng: (Math.random() - 0.5) * 2.1,
+          offsetLat: (Math.random() - 0.5) * 1.4
         };
       });
-      flockActive = true;
     }
 
-    function updateAndDrawFlock(headLngLat, t) {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      if (!flockActive || birds.length === 0) return;
+    function resetBirdsAt(lngLat) {
+      const p = map.project(lngLat);
+      for (const b of svgBirds) {
+        b.x = p.x + (Math.random() - 0.5) * 55;
+        b.y = p.y + (Math.random() - 0.5) * 35;
+        b.vx = (Math.random() - 0.5) * 1.5;
+        b.vy = -2.0 - Math.random() * 1.5;
+      }
+    }
 
-      const headPx = map.project(headLngLat);
-      // প্রথম ০.৭ সেকেন্ডে ঝাঁক হঠাৎ ম্যাপ থেকে উপরে উঠে আসে
-      const liftFactor = Math.min(t / 0.14, 1);
-
+    function updateSvgBirds(headLngLat, t) {
       let sumLng = 0;
       let sumLat = 0;
 
-      for (const b of birds) {
-        const targetLng = headLngLat[0] + b.offsetLng * Math.sin(t * Math.PI * 0.85 + 0.35);
-        const targetLat = headLngLat[1] + b.offsetLat * Math.cos(t * Math.PI * 0.85 + 0.35);
-        const targetPx = map.project([targetLng, targetLat]);
+      for (const b of svgBirds) {
+        const targetLng = headLngLat[0] + b.offsetLng * Math.sin(t * Math.PI * 0.85 + 0.25);
+        const targetLat = headLngLat[1] + b.offsetLat * Math.cos(t * Math.PI * 0.85 + 0.25);
+        const tp = map.project([targetLng, targetLat]);
 
-        // হঠাৎ ওপরে ওঠার লিফট
-        const burstY = -110 * Math.sin(Math.min(t * 2.2, 1) * Math.PI * 0.5);
-        const desiredX = targetPx.x;
-        const desiredY = targetPx.y + burstY;
+        // Rise off Cyprus smoothly, then descend into Bangladesh at the end
+        const lift = -95 * Math.sin(t * Math.PI);
+        const desiredX = tp.x;
+        const desiredY = tp.y + lift;
 
-        b.vx += (desiredX - b.x) * 0.014;
-        b.vy += (desiredY - b.y) * 0.014;
-        b.vx *= 0.88;
-        b.vy *= 0.88;
+        b.vx += (desiredX - b.x) * 0.022;
+        b.vy += (desiredY - b.y) * 0.022;
+        b.vx *= 0.86;
+        b.vy *= 0.86;
 
         b.x += b.vx;
         b.y += b.vy;
-        b.wingPhase += 0.38;
+        b.phase += b.flapSpeed;
 
         const unproj = map.unproject([b.x, b.y]);
         sumLng += unproj.lng;
         sumLat += unproj.lat;
 
-        const heading = Math.atan2(b.vy, b.vx);
-        const flap = Math.sin(b.wingPhase) * b.size * 0.75;
+        const angle = (Math.atan2(b.vy, b.vx) * 180) / Math.PI;
+        const wingY = Math.sin(b.phase) * 9.5;
 
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(heading);
-        ctx.fillStyle = b.color;
-        ctx.beginPath();
-        ctx.moveTo(b.size, 0);
-        ctx.quadraticCurveTo(0, -b.size * 0.9 + flap, -b.size, -flap * 0.4);
-        ctx.lineTo(-b.size * 0.5, 0);
-        ctx.lineTo(-b.size, flap * 0.4);
-        ctx.quadraticCurveTo(0, b.size * 0.9 - flap, b.size, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        // Clean SVG silhouette bird path (body + flapping swept wings)
+        const d = `M 11,0
+                   Q 3,${-3.5 + wingY * 0.45} -3,${-13 + wingY}
+                   Q -6,${-5 + wingY * 0.3} -11,0
+                   Q -6,${5 - wingY * 0.3} -3,${13 - wingY}
+                   Q 3,${3.5 - wingY * 0.45} 11,0 Z`;
+
+        b.path.setAttribute("d", d);
+        b.g.setAttribute("transform", `translate(${b.x.toFixed(1)}, ${b.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${b.scale.toFixed(2)})`);
       }
 
-      return [sumLng / birds.length, sumLat / birds.length];
+      return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
     const fullArc = turf.greatCircle(
@@ -372,7 +347,7 @@
     let animId = null;
     let rotAnimId = null;
 
-    function smoothRotateToMinus25(baseTimeSec) {
+    function smoothRotateToMinus25(baseSec) {
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
       const targetBearing = -25;
@@ -384,10 +359,8 @@
         const ease = 1 - Math.pow(1 - p, 3);
         map.setBearing(startBearing + (targetBearing - startBearing) * ease);
         syncLockedCallouts();
-        updateHud(baseTimeSec + (now - t0) / 1000, "Bangladesh (Locked)");
-        if (p < 1) {
-          rotAnimId = requestAnimationFrame(step);
-        }
+        updateHud(baseSec + (now - t0) / 1000, "Bangladesh (Locked)");
+        if (p < 1) rotAnimId = requestAnimationFrame(step);
       }
       rotAnimId = requestAnimationFrame(step);
     }
@@ -408,31 +381,23 @@
         });
       }
 
-      map.jumpTo({
-        center: CYPRUS_CENTER,
-        zoom: 6.5,
-        pitch: 40,
-        bearing: 0
-      });
+      map.jumpTo({ center: CYPRUS_CENTER, zoom: 6.5, pitch: 40, bearing: 0 });
       syncLockedCallouts();
+      resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
-
-      // হঠাৎ পাখির ঝাঁক ম্যাপ থেকে উপরে উঠবে
-      spawnFlock(CYPRUS_CENTER);
 
       const duration = 5000;
       const startTime = performance.now();
-      let lastThemeIdx = 0;
+      let lastTheme = 0;
 
       function frame(now) {
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-        // যাত্রার ধাপে কলআউটের রঙ পরিবর্তন
-        const themeIdx = t < 0.35 ? 0 : t < 0.7 ? 1 : 2;
-        if (themeIdx !== lastThemeIdx) {
-          lastThemeIdx = themeIdx;
+        const themeIdx = t < 0.45 ? 0 : t < 0.9 ? 1 : 2;
+        if (themeIdx !== lastTheme) {
+          lastTheme = themeIdx;
           applyCalloutTheme(themeIdx);
         }
 
@@ -447,8 +412,7 @@
           });
         }
 
-        // পাখির ঝাঁক আপডেট ও ফলো-টার্গেট হিসাব
-        const flockCenter = updateAndDrawFlock(head, t) || head;
+        const flockCenter = updateSvgBirds(head, t) || head;
         const followTarget = [
           head[0] * 0.65 + flockCenter[0] * 0.35,
           head[1] * 0.65 + flockCenter[1] * 0.35
@@ -457,20 +421,14 @@
         const zoom = 6.5 - Math.sin(t * Math.PI) * 2.4;
         const pitch = 40 + Math.sin(t * Math.PI) * 16;
 
-        map.jumpTo({
-          center: followTarget,
-          zoom,
-          pitch,
-          bearing: 0
-        });
+        map.jumpTo({ center: followTarget, zoom, pitch, bearing: 0 });
         syncLockedCallouts();
-        updateHud(elapsed / 1000, t < 0.5 ? "Following Flock" : "Approaching BD");
+        updateHud(elapsed / 1000, t < 0.5 ? "Following SVG Birds" : "Approaching BD");
 
         if (t < 1) {
           animId = requestAnimationFrame(frame);
         } else {
-          // বাংলাদেশে পৌঁছানো মাত্রই রঙ পরিবর্তন, কলআউট লক ও -25° স্মুথ রোটেশন
-          applyCalloutTheme(3);
+          applyCalloutTheme(2);
           bdCallout.classList.add("visible");
           map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
           syncLockedCallouts();
@@ -482,6 +440,8 @@
     }
 
     map.on("load", async () => {
+      initSvgBirds();
+
       map.addSource("flight-route", {
         type: "geojson",
         data: {
@@ -494,7 +454,7 @@
         id: "flight-route-glow",
         type: "line",
         source: "flight-route",
-        paint: { "line-color": "#c084fc", "line-width": 8, "line-opacity": 0.35, "line-blur": 4 }
+        paint: { "line-color": "#c084fc", "line-width": 8, "line-opacity": 0.32, "line-blur": 4 }
       });
 
       map.addLayer({
