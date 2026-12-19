@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Isometric Card Carousel (4 Cards)</title>
+  <title>Cyprus to Bangladesh - 20s Isometric 4-Card Animation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -41,13 +41,13 @@
       position: fixed;
       top: 16px;
       left: 16px;
-      z-index: 30;
+      z-index: 70;
       background: rgba(18, 12, 32, 0.88);
       border: 1px solid var(--callout-accent);
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 260px;
+      min-width: 265px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
@@ -74,7 +74,7 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px;
+      z-index: 70; display: flex; gap: 10px;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
@@ -122,61 +122,46 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Isometric Card Carousel Overlay (Cad Video.png Style) */
+    /* ম্যাপের উপরেই ট্রান্সপারেন্ট আইসোমেট্রিক কার্ড লেয়ার */
     #carouselOverlay {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 45;
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
-        radial-gradient(circle at 20% 20%, rgba(216, 180, 254, 0.55), transparent 55%),
-        radial-gradient(circle at 80% 30%, rgba(254, 215, 170, 0.55), transparent 55%),
-        radial-gradient(circle at 50% 80%, rgba(191, 219, 254, 0.65), transparent 60%),
-        #f8fafc;
-      background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-      opacity: 0;
+      background: transparent;
       pointer-events: none;
       perspective: 1400px;
-      transition: opacity 0.45s ease;
       overflow: hidden;
-    }
-    #carouselOverlay.active {
-      opacity: 1;
-      pointer-events: auto;
     }
 
     .carousel-stage {
       position: relative;
       width: min(1100px, 94vw);
-      height: min(480px, 66vh);
+      height: min(460px, 64vh);
       display: flex;
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
-      transform: translateY(100px) scale(0.88);
-      opacity: 0;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
-    }
-    #carouselOverlay.active .carousel-stage {
-      transform: translateY(0px) scale(1);
-      opacity: 1;
     }
 
     .iso-card {
       position: absolute;
-      width: 280px;
-      height: 330px;
-      border-radius: 22px;
+      width: 250px;
+      height: 300px;
+      border-radius: 20px;
       overflow: hidden;
-      background: #ffffff;
-      border: 4px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 26px 52px rgba(15, 23, 42, 0.28);
+      background: #0f172a;
+      border: 3.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.50);
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, width 0.35s ease, height 0.35s ease, border-radius 0.35s ease, border-width 0.35s ease;
+      opacity: 0;
+      transform: translateY(180px) scale(0.75);
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        box-shadow 0.3s ease;
       will-change: transform, opacity;
     }
 
@@ -187,60 +172,50 @@
       display: block;
     }
 
-    /* 4 Cards Isometric Fan Layout matching Cad Video.png */
-    .card-1 {
+    /* ধাপে ধাপে (1 সেকেন্ডের মধ্যে) আইসোমেট্রিক পজিশনে প্রবেশ */
+    .card-1.entered {
       z-index: 1;
-      transform: translateX(-310px) translateY(18px) rotateY(22deg) rotateZ(-5deg) scale(0.86);
+      opacity: 1;
+      transform: translateX(-290px) translateY(18px) rotateY(22deg) rotateZ(-5deg) scale(0.86);
       filter: brightness(0.92);
     }
-    .card-2 {
-      z-index: 4; /* মাঝের প্রধান কার্ড (হঠাৎ ফুলস্ক্রিন হবে) */
-      transform: translateX(-60px) translateY(-10px) rotateY(6deg) rotateZ(-1deg) scale(1.06);
+    .card-2.entered {
+      z-index: 4; /* উপরের প্রধান কার্ড */
+      opacity: 1;
+      transform: translateX(-55px) translateY(-10px) rotateY(6deg) rotateZ(-1deg) scale(1.0);
     }
-    .card-3 {
+    .card-3.entered {
       z-index: 3;
-      transform: translateX(185px) translateY(4px) rotateY(-14deg) rotateZ(2deg) scale(0.95);
+      opacity: 1;
+      transform: translateX(170px) translateY(4px) rotateY(-14deg) rotateZ(2deg) scale(0.94);
     }
-    .card-4 {
+    .card-4.entered {
       z-index: 2;
-      transform: translateX(370px) translateY(24px) rotateY(-24deg) rotateZ(5deg) scale(0.84);
+      opacity: 1;
+      transform: translateX(355px) translateY(24px) rotateY(-24deg) rotateZ(5deg) scale(0.84);
       filter: brightness(0.92);
+    }
+
+    /* হঠাৎ ২ সেকেন্ড পর উপরের কার্ডটি 25% বড় (scale 1.25) হয়ে ম্যাপের উপরে থাকবে */
+    .card-2.entered.pop-25 {
+      z-index: 10;
+      transform: translateX(-55px) translateY(-16px) rotateY(0deg) rotateZ(0deg) scale(1.25);
+      box-shadow: 0 34px 70px rgba(0, 0, 0, 0.65), 0 0 28px rgba(192, 132, 252, 0.55);
+      transition: none; /* হঠাৎ পপ হওয়ার জন্য */
     }
 
     .card-badge {
       position: absolute;
-      bottom: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.78);
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.80);
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       backdrop-filter: blur(6px);
       pointer-events: none;
-    }
-
-    /* হঠাৎ করে ২ সেকেন্ড পর মাঝের কার্ডটি ফুলস্ক্রিন */
-    #carouselOverlay.fullscreen-center .card-1,
-    #carouselOverlay.fullscreen-center .card-3,
-    #carouselOverlay.fullscreen-center .card-4 {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #carouselOverlay.fullscreen-center .card-2 {
-      z-index: 20;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      border-radius: 0;
-      border-width: 0;
-      transform: none;
-      transition: none; /* হঠাৎ স্ন্যাপ ফুলস্ক্রিন */
-    }
-    #carouselOverlay.fullscreen-center .card-2 .card-badge {
-      display: none;
     }
 
     #soundUnlockBtn {
@@ -297,9 +272,9 @@
 
   <!-- HUD Panel -->
   <div class="hud-panel">
-    <div class="hud-title">Camera Telemetry</div>
-    <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">স্টেজ:</span><span class="hud-val" id="hudStage">Map (5s)</span></div>
+    <div class="hud-title">Camera Telemetry (20s)</div>
+    <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s / 20.00s</span></div>
+    <div class="hud-row"><span class="hud-label">স্টেজ:</span><span class="hud-val" id="hudStage">Map Intro (0–3s)</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -307,25 +282,25 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (5s Map → 2s Carousel → 5s Fullscreen)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (20s Sequence)</button>
   </div>
 
-  <!-- Isometric 4-Card Carousel Overlay -->
+  <!-- ম্যাপের উপরে ৪টি আইসোমেট্রিক কার্ড -->
   <div id="carouselOverlay">
     <div class="carousel-stage">
-      <div class="iso-card card-1">
+      <div class="iso-card card-1" id="card1">
         <video src="video011.mp4" muted loop playsinline preload="auto"></video>
         <div class="card-badge">video011.mp4</div>
       </div>
-      <div class="iso-card card-2">
-        <video id="centerVideo" src="video022.mp4" playsinline preload="auto"></video>
-        <div class="card-badge">video022.mp4 (Center)</div>
+      <div class="iso-card card-2" id="card2">
+        <video id="centerVideo" src="video022.mp4" loop playsinline preload="auto"></video>
+        <div class="card-badge">video022.mp4 (Top Card)</div>
       </div>
-      <div class="iso-card card-3">
+      <div class="iso-card card-3" id="card3">
         <video src="video011.mp4" muted loop playsinline preload="auto"></video>
         <div class="card-badge">video011.mp4</div>
       </div>
-      <div class="iso-card card-4">
+      <div class="iso-card card-4" id="card4">
         <video src="video022.mp4" muted loop playsinline preload="auto"></video>
         <div class="card-badge">video022.mp4</div>
       </div>
@@ -333,9 +308,14 @@
   </div>
 
   <script>
-    const MAP_DURATION_MS = 5000;        // ৫ সেকেন্ড ম্যাপ
-    const CAROUSEL_WAIT_MS = 2000;       // ২ সেকেন্ড পর মাঝের কার্ড ফুলস্ক্রিন
-    const FULLSCREEN_HOLD_MS = 5000;     // ৫ সেকেন্ড ফুলস্ক্রিন থাকার পর ম্যাপে ফেরা
+    // মোট অ্যানিমেশন টাইম = 20 সেকেন্ড
+    const TOTAL_DURATION_MS = 20000;
+    const MAP_FLIGHT_MS = 10000;         // ১০ সেকেন্ড ধরে স্মুথ ফ্লাইট (বাকি সময় BD -25° এ থাকবে)
+    const CARDS_ENTER_START_MS = 3000;   // ৩ সেকেন্ড পর কার্ড প্রবেশ শুরু
+    // ১ সেকেন্ডের মধ্যে ৪টি কার্ড ধাপে ধাপে প্রবেশ: 3.00s, 3.25s, 3.50s, 3.75s
+    const CARD_STAGGER_MS = 250;
+    const TOP_CARD_POP_MS = 6000;        // প্রবেশের ২ সেকেন্ড পর (4s + 2s = 6s) হঠাৎ ২৫% বড়
+    const TOP_CARD_RETURN_MS = 11000;    // ৫ সেকেন্ড পর (6s + 5s = 11s) পূর্বের পজিশনে ফেরা
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
@@ -405,10 +385,10 @@
 
     let runToken = 0;
     let cycleStartTime = performance.now();
-    let currentStageLabel = "Map (5s)";
+    let currentStageLabel = "Map Intro (0–3s)";
 
     function updateHud(sec, target) {
-      hudTime.textContent = `${sec.toFixed(2)}s`;
+      hudTime.textContent = `${Math.min(sec, 20).toFixed(2)}s / 20.00s`;
       hudStage.textContent = currentStageLabel;
       hudTarget.textContent = target;
       hudPitch.textContent = `${map.getPitch().toFixed(1)}°`;
@@ -523,22 +503,28 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Isometric Carousel Logic
-    const carouselOverlay = document.getElementById("carouselOverlay");
+    // কার্ড ও ভিডিও কন্ট্রোল
+    const cards = [
+      document.getElementById("card1"),
+      document.getElementById("card2"),
+      document.getElementById("card3"),
+      document.getElementById("card4")
+    ];
+    const centerCard = document.getElementById("card2");
     const centerVideo = document.getElementById("centerVideo");
     const allCardVideos = Array.from(document.querySelectorAll("#carouselOverlay video"));
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
+
     let timers = [];
-    let hudInterval = null;
+    let animId = null;
 
     function clearTimers() {
       timers.forEach((id) => clearTimeout(id));
       timers = [];
-      if (hudInterval) clearInterval(hudInterval);
-      hudInterval = null;
     }
 
-    function stopAllVideos() {
+    function resetCards() {
+      cards.forEach((c) => c.classList.remove("entered", "pop-25"));
       allCardVideos.forEach((v) => {
         v.pause();
         v.currentTime = 0;
@@ -560,50 +546,6 @@
       await playCenterVideoWithSound();
     });
 
-    function startIsometricCarousel(token, onDone) {
-      clearTimers();
-      carouselOverlay.classList.remove("active", "fullscreen-center");
-      void carouselOverlay.offsetWidth;
-
-      // Start all 4 card videos
-      allCardVideos.forEach((v) => {
-        v.currentTime = 0;
-        if (v !== centerVideo) {
-          v.muted = true;
-          v.play().catch(() => {});
-        }
-      });
-
-      currentStageLabel = "Isometric Carousel";
-      carouselOverlay.classList.add("active");
-      playCenterVideoWithSound();
-
-      hudInterval = setInterval(() => {
-        if (token !== runToken) return;
-        updateHud((performance.now() - cycleStartTime) / 1000, currentStageLabel);
-      }, 100);
-
-      // 2 সেকেন্ড পর মাঝের কার্ড হঠাৎ ফুলস্ক্রিন হবে
-      const fullTimer = setTimeout(() => {
-        if (token !== runToken) return;
-        currentStageLabel = "Center Fullscreen (5s)";
-        carouselOverlay.classList.add("fullscreen-center");
-      }, CAROUSEL_WAIT_MS);
-      timers.push(fullTimer);
-
-      // ৫ সেকেন্ড ফুলস্ক্রিন থাকার পর ম্যাপে ফিরে আসবে
-      const endTimer = setTimeout(() => {
-        if (token !== runToken) return;
-        clearTimers();
-        stopAllVideos();
-        carouselOverlay.classList.remove("active", "fullscreen-center");
-        soundUnlockBtn.style.display = "none";
-        currentStageLabel = "Back to Map";
-        if (onDone) onDone();
-      }, CAROUSEL_WAIT_MS + FULLSCREEN_HOLD_MS);
-      timers.push(endTimer);
-    }
-
     const fullArc = turf.greatCircle(
       turf.point(CYPRUS_CENTER),
       turf.point(BD_CENTER),
@@ -611,43 +553,14 @@
     );
     const arcCoords = fullArc.geometry.coordinates;
 
-    let animId = null;
-    let rotAnimId = null;
-
-    function smoothRotateToMinus25(token, onComplete) {
-      if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      const startBearing = map.getBearing();
-      const targetBearing = -25;
-      const rotDuration = 650;
-      const t0 = performance.now();
-
-      function step(now) {
-        if (token !== runToken) return;
-        const p = Math.min((now - t0) / rotDuration, 1);
-        const ease = 1 - Math.pow(1 - p, 3);
-        map.setBearing(startBearing + (targetBearing - startBearing) * ease);
-        updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
-        syncLockedCallouts();
-        updateHud((now - cycleStartTime) / 1000, "Bangladesh (-25°)");
-        if (p < 1) {
-          rotAnimId = requestAnimationFrame(step);
-        } else if (onComplete) {
-          onComplete();
-        }
-      }
-      rotAnimId = requestAnimationFrame(step);
-    }
-
     function runSequence() {
       const token = ++runToken;
       cycleStartTime = performance.now();
-      currentStageLabel = "Map (5s)";
+      currentStageLabel = "Map Intro (0–3s)";
 
       if (animId) cancelAnimationFrame(animId);
-      if (rotAnimId) cancelAnimationFrame(rotAnimId);
       clearTimers();
-      stopAllVideos();
-      carouselOverlay.classList.remove("active", "fullscreen-center");
+      resetCards();
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -667,56 +580,99 @@
       resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
 
+      // ৩ সেকেন্ড পর ১ সেকেন্ডের মধ্যে ৪টি কার্ড ধাপে ধাপে প্রবেশ করবে (3.00s, 3.25s, 3.50s, 3.75s)
+      cards.forEach((card, idx) => {
+        const t = setTimeout(() => {
+          if (token !== runToken) return;
+          if (idx === 0) {
+            currentStageLabel = "Cards Entering (3–4s)";
+            allCardVideos.forEach((v) => {
+              v.currentTime = 0;
+              if (v !== centerVideo) {
+                v.muted = true;
+                v.play().catch(() => {});
+              }
+            });
+            playCenterVideoWithSound();
+          }
+          card.classList.add("entered");
+        }, CARDS_ENTER_START_MS + idx * CARD_STAGGER_MS);
+        timers.push(t);
+      });
+
+      // ৪ সেকেন্ডে সব কার্ড প্রবেশ শেষ -> ২ সেকেন্ড পর (৬ সেকেন্ডে) উপরের কার্ড হঠাৎ ২৫% বড় হবে
+      const popTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        currentStageLabel = "Top Card +25% (6–11s)";
+        centerCard.classList.add("pop-25");
+      }, TOP_CARD_POP_MS);
+      timers.push(popTimer);
+
+      // ৫ সেকেন্ড পর (১১ সেকেন্ডে) পূর্বের পজিশনে ফিরে আসবে
+      const returnTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        currentStageLabel = "Returned to Position (11–20s)";
+        centerCard.classList.remove("pop-25");
+      }, TOP_CARD_RETURN_MS);
+      timers.push(returnTimer);
+
+      // মোট ২০ সেকেন্ড শেষ হলে HUD ফাইনাল স্ট্যাটাস আপডেট
+      const endTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        currentStageLabel = "Completed (20.00s)";
+        updateHud(20, "Bangladesh (-25°)");
+      }, TOTAL_DURATION_MS);
+      timers.push(endTimer);
+
       function frame(now) {
         if (token !== runToken) return;
         const elapsed = now - cycleStartTime;
-        const t = Math.min(elapsed / MAP_DURATION_MS, 1);
-        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const totalT = Math.min(elapsed / TOTAL_DURATION_MS, 1);
 
-        const themeIdx = t < 0.45 ? 0 : t < 0.9 ? 1 : 2;
-        applyCalloutTheme(themeIdx);
+        if (elapsed <= MAP_FLIGHT_MS) {
+          const t = Math.min(elapsed / MAP_FLIGHT_MS, 1);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-        const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
-        const currentCoords = arcCoords.slice(0, idx + 1);
-        const head = currentCoords[currentCoords.length - 1];
-        const nextHead = arcCoords[Math.min(arcCoords.length - 1, idx + 4)];
+          const themeIdx = t < 0.45 ? 0 : t < 0.9 ? 1 : 2;
+          applyCalloutTheme(themeIdx);
 
-        if (routeSrc) {
-          routeSrc.setData({
-            type: "Feature",
-            geometry: { type: "LineString", coordinates: currentCoords }
-          });
-        }
+          const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
+          const currentCoords = arcCoords.slice(0, idx + 1);
+          const head = currentCoords[currentCoords.length - 1];
+          const nextHead = arcCoords[Math.min(arcCoords.length - 1, idx + 4)];
 
-        const flockCenter = updateSvgBirds(head, nextHead, t) || head;
-        const followTarget = [
-          head[0] * 0.65 + flockCenter[0] * 0.35,
-          head[1] * 0.65 + flockCenter[1] * 0.35
-        ];
+          if (routeSrc) {
+            routeSrc.setData({
+              type: "Feature",
+              geometry: { type: "LineString", coordinates: currentCoords }
+            });
+          }
 
-        const zoom = 6.5 - Math.sin(t * Math.PI) * 2.4;
-        const pitch = 40 + Math.sin(t * Math.PI) * 16;
+          const flockCenter = updateSvgBirds(head, nextHead, t) || head;
+          const followTarget = [
+            head[0] * 0.65 + flockCenter[0] * 0.35,
+            head[1] * 0.65 + flockCenter[1] * 0.35
+          ];
 
-        map.jumpTo({ center: followTarget, zoom, pitch, bearing: 0 });
-        syncLockedCallouts();
-        updateHud(elapsed / 1000, t < 0.5 ? "Flock Heading East" : "Approaching BD");
+          const zoom = 6.5 - Math.sin(t * Math.PI) * 2.4;
+          const pitch = 40 + Math.sin(t * Math.PI) * 16;
+          const bearing = -25 * Math.pow(t, 2);
 
-        if (t < 1) {
-          animId = requestAnimationFrame(frame);
+          map.jumpTo({ center: followTarget, zoom, pitch, bearing });
+          syncLockedCallouts();
+          updateHud(elapsed / 1000, t < 0.5 ? "Flock Heading East" : "Approaching BD");
         } else {
+          // ১০s – ২০s: বাংলাদেশে -25° এঙ্গেল ধরে রাখা
           applyCalloutTheme(2);
           bdCallout.classList.add("visible");
-          map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
+          map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25 });
           updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
           syncLockedCallouts();
+          updateHud(elapsed / 1000, "Bangladesh (-25°)");
+        }
 
-          smoothRotateToMinus25(token, () => {
-            startIsometricCarousel(token, () => {
-              map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
-              syncLockedCallouts();
-              updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
-            });
-          });
+        if (totalT < 1) {
+          animId = requestAnimationFrame(frame);
         }
       }
 
