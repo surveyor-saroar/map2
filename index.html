@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Map Wipe → video022 → Gradient → video011</title>
+  <title>Cyprus to Bangladesh - 12 Motion Tiles (Slide & Mirror, 3D Flip, Iris Mask)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -47,7 +47,7 @@
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 255px;
+      min-width: 265px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
@@ -74,13 +74,13 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px;
+      z-index: 30; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
       border: 1px solid var(--callout-accent);
-      padding: 10px 20px; border-radius: 999px;
-      cursor: pointer; font-size: 14px; font-weight: 600;
+      padding: 10px 18px; border-radius: 999px;
+      cursor: pointer; font-size: 13.5px; font-weight: 600;
       backdrop-filter: blur(8px); transition: 0.25s;
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
@@ -131,6 +131,7 @@
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
+      transition: opacity 0.25s ease;
     }
     #cutsceneOverlay.active {
       opacity: 1;
@@ -143,110 +144,136 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      will-change: clip-path, opacity, filter;
+      will-change: opacity, clip-path, transform;
     }
 
-    /* Wipe Transition (Map -> video022.mp4) */
-    #cutsceneOverlay.wipe-in #videoA {
+    #videoA {
       z-index: 1;
       opacity: 1;
-      animation: wipeReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes wipeReveal {
-      0%   { clip-path: inset(0% 100% 0% 0%); }
-      100% { clip-path: inset(0% 0% 0% 0%); }
-    }
-
-    .wipe-edge {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 6px;
-      z-index: 5;
-      background: linear-gradient(180deg, transparent, #ffffff, var(--callout-accent), transparent);
-      box-shadow: 0 0 22px #ffffff;
-      opacity: 0;
-      pointer-events: none;
-    }
-    #cutsceneOverlay.wipe-in .wipe-edge {
-      animation: wipeEdgeSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes wipeEdgeSweep {
-      0%   { left: 0%;   opacity: 1; }
-      92%  { left: 100%; opacity: 1; }
-      100% { left: 100%; opacity: 0; }
-    }
-
-    /* Gradient Transition between video022.mp4 -> video011.mp4 */
-    #gradientBridge {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      opacity: 0;
-    }
-    #cutsceneOverlay.gradient-bridge #gradientBridge {
-      opacity: 1;
-    }
-
-    .gradient-wash {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        125deg,
-        rgba(232, 179, 200, 0.65) 0%,
-        rgba(249, 168, 118, 0.62) 48%,
-        rgba(147, 197, 253, 0.55) 100%
-      );
-      mix-blend-mode: screen;
-      animation: gradWashPulse 1.6s ease-in-out forwards;
-    }
-    @keyframes gradWashPulse {
-      0%   { opacity: 0;    backdrop-filter: blur(0px); }
-      40%  { opacity: 0.95; backdrop-filter: blur(14px); }
-      75%  { opacity: 0.6;  backdrop-filter: blur(6px); }
-      100% { opacity: 0;    backdrop-filter: blur(0px); }
-    }
-
-    .iris-line-h, .iris-line-v {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.55);
-      opacity: 0;
-    }
-    .iris-line-h { left: 0; right: 0; top: 50%; height: 1px; }
-    .iris-line-v { top: 0; bottom: 0; left: 50%; width: 1px; }
-
-    .iris-circle {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 240px;
-      height: 240px;
-      margin-left: -120px;
-      margin-top: -120px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.12);
-      opacity: 0;
-    }
-
-    #cutsceneOverlay.gradient-bridge .iris-line-h,
-    #cutsceneOverlay.gradient-bridge .iris-line-v,
-    #cutsceneOverlay.gradient-bridge .iris-circle {
-      animation: irisBridgeAnim 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes irisBridgeAnim {
-      0%   { opacity: 0.9;  transform: scale(0.6); }
-      55%  { opacity: 0.85; transform: scale(2.2); }
-      100% { opacity: 0;    transform: scale(3.4); }
     }
 
     #videoB {
       z-index: 2;
       opacity: 0;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.25s ease;
     }
     #cutsceneOverlay.show-b #videoB {
       opacity: 1;
+    }
+
+    /* 12 Motion Tiles (4 columns x 3 rows) */
+    #motionTilesLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      perspective: 1200px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #cutsceneOverlay.tiles-active #motionTilesLayer {
+      opacity: 1;
+    }
+
+    .motion-tile {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(56, 189, 248, 0.28), rgba(192, 132, 252, 0.35));
+      backdrop-filter: blur(8px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity, clip-path;
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.12);
+    }
+
+    /* 1) Slide & Mirror */
+    #cutsceneOverlay.tile-slide-mirror .motion-tile {
+      animation: tileSlideMirror 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--idx) * 0.045s);
+    }
+    @keyframes tileSlideMirror {
+      0% {
+        transform: translateX(-115%) scaleX(-1);
+        opacity: 0.25;
+      }
+      45% {
+        transform: translateX(0%) scaleX(1);
+        opacity: 0.96;
+      }
+      100% {
+        transform: translateX(115%) scaleX(-1);
+        opacity: 0;
+      }
+    }
+
+    /* 2) 3D Flip */
+    #cutsceneOverlay.tile-3d-flip .motion-tile {
+      animation: tile3DFlip 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--idx) * 0.05s);
+    }
+    @keyframes tile3DFlip {
+      0% {
+        transform: rotateY(90deg) scale(0.86);
+        opacity: 0.15;
+      }
+      48% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 0.98;
+      }
+      100% {
+        transform: rotateY(-180deg) scale(0.86);
+        opacity: 0;
+      }
+    }
+
+    /* 3) Iris Mask */
+    #irisRing {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220px;
+      height: 220px;
+      margin-left: -110px;
+      margin-top: -110px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 38px rgba(192, 132, 252, 0.75);
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #cutsceneOverlay.tile-iris-mask .motion-tile {
+      animation: tileIrisOut 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--dist) * 0.08s);
+    }
+    @keyframes tileIrisOut {
+      0% {
+        transform: scale(1);
+        opacity: 0.94;
+        clip-path: circle(12% at 50% 50%);
+      }
+      45% {
+        transform: scale(1.04);
+        opacity: 0.98;
+        clip-path: circle(78% at 50% 50%);
+      }
+      100% {
+        transform: scale(0.85);
+        opacity: 0;
+        clip-path: circle(0% at 50% 50%);
+      }
+    }
+
+    #cutsceneOverlay.tile-iris-mask #irisRing {
+      animation: irisRingExpand 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes irisRingExpand {
+      0%   { opacity: 0.95; transform: scale(0.3); }
+      55%  { opacity: 0.85; transform: scale(2.8); }
+      100% { opacity: 0;    transform: scale(5.6); }
     }
 
     #soundUnlockBtn {
@@ -305,7 +332,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">স্টেজ:</span><span class="hud-val" id="hudStage">Map (7s)</span></div>
+    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudStage">Slide &amp; Mirror</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -313,27 +340,31 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → Wipe → video022 → Gradient → video011)</button>
+    <button class="btn" id="replayBtn">▶ Auto Cycle (12 Motion Tiles)</button>
+    <button class="btn" data-mode="0">Slide &amp; Mirror</button>
+    <button class="btn" data-mode="1">3D Flip</button>
+    <button class="btn" data-mode="2">Iris Mask</button>
   </div>
 
   <!-- Cutscene Overlay -->
   <div id="cutsceneOverlay">
     <video id="videoA" class="cutscene-video" src="video022.mp4" playsinline preload="auto"></video>
     <video id="videoB" class="cutscene-video" src="video011.mp4" playsinline preload="auto"></video>
-    <div class="wipe-edge"></div>
-    <div id="gradientBridge">
-      <div class="gradient-wash"></div>
-      <div class="iris-line-h"></div>
-      <div class="iris-line-v"></div>
-      <div class="iris-circle"></div>
-    </div>
+    <div id="motionTilesLayer"></div>
+    <div id="irisRing"></div>
   </div>
 
   <script>
     const MAP_DURATION_MS = 7000;      // ৭ সেকেন্ড ম্যাপ
-    const VIDEO_A_DURATION_MS = 6000;  // video022.mp4 অংশ
-    const BRIDGE_DURATION_MS = 1600;   // মাঝের Gradient Transition
-    const VIDEO_B_DURATION_MS = 6000;  // video011.mp4 অংশ
+    const VIDEO_A_DURATION_MS = 6000;  // video022.mp4
+    const TILE_TRANS_MS = 1650;        // 12 Motion Tiles ব্রিজ সময়
+    const VIDEO_B_DURATION_MS = 6000;  // video011.mp4
+
+    const TILE_MODES = [
+      { cls: "tile-slide-mirror", label: "Slide & Mirror" },
+      { cls: "tile-3d-flip",      label: "3D Flip" },
+      { cls: "tile-iris-mask",    label: "Iris Mask" }
+    ];
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
@@ -363,6 +394,25 @@
       bearing: 0,
       antialias: true
     });
+
+    // Build 12 Motion Tiles (4x3 grid)
+    const motionTilesLayer = document.getElementById("motionTilesLayer");
+    function buildMotionTiles() {
+      motionTilesLayer.innerHTML = "";
+      const cols = 4, rows = 3;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const tile = document.createElement("div");
+          tile.className = "motion-tile";
+          const idx = r * cols + c;
+          const dist = Math.hypot(c - 1.5, r - 1.0);
+          tile.style.setProperty("--idx", idx);
+          tile.style.setProperty("--dist", dist.toFixed(2));
+          motionTilesLayer.appendChild(tile);
+        }
+      }
+    }
+    buildMotionTiles();
 
     const COLOR_THEMES = [
       { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.50)", bg: "rgba(18, 12, 32, 0.90)" },
@@ -402,6 +452,8 @@
     const hudRot = document.getElementById("hudRot");
 
     let runToken = 0;
+    let activeModeIndex = 0;
+    let autoCycle = true;
     let cycleStartTime = performance.now();
     let currentStageLabel = "Map (7s)";
 
@@ -521,7 +573,7 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Cutscene Chain: Wipe -> video022.mp4 -> Gradient Transition -> video011.mp4
+    // Dual-Video Cutscene with 12 Motion Tiles Bridge
     const overlay = document.getElementById("cutsceneOverlay");
     const videoA = document.getElementById("videoA");
     const videoB = document.getElementById("videoB");
@@ -552,9 +604,12 @@
       await playVideoWithSound(activeVideo);
     });
 
-    function playDualVideoCutscene(token, onDone) {
+    function playDualVideoWithMotionTiles(modeIdx, token, onDone) {
       clearCutsceneTimers();
-      overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
+      buildMotionTiles();
+      const mode = TILE_MODES[modeIdx % TILE_MODES.length];
+
+      overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
       void overlay.offsetWidth;
 
       videoA.pause();
@@ -562,9 +617,9 @@
       videoA.currentTime = 0;
       videoB.currentTime = 0;
 
-      // Step 1: Wipe into video022.mp4
-      currentStageLabel = "Wipe → video022.mp4";
-      overlay.classList.add("active", "wipe-in");
+      // Step 1: video022.mp4
+      currentStageLabel = "video022.mp4";
+      overlay.classList.add("active");
       playVideoWithSound(videoA);
 
       hudInterval = setInterval(() => {
@@ -572,42 +627,43 @@
         updateHud((performance.now() - cycleStartTime) / 1000, currentStageLabel);
       }, 100);
 
-      // Step 2: Gradient Transition between video022.mp4 and video011.mp4
+      // Step 2: 12 Motion Tiles transition into video011.mp4
       const bridgeTimer = setTimeout(() => {
         if (token !== runToken) return;
-        currentStageLabel = "Gradient Bridge";
-        overlay.classList.add("gradient-bridge");
+        currentStageLabel = `12 Tiles: ${mode.label}`;
+        overlay.classList.add("tiles-active", mode.cls);
+
         videoB.currentTime = 0;
         playVideoWithSound(videoB);
 
         const switchTimer = setTimeout(() => {
           if (token !== runToken) return;
-          currentStageLabel = "video011.mp4";
           overlay.classList.add("show-b");
           videoA.pause();
-        }, Math.floor(BRIDGE_DURATION_MS * 0.55));
+        }, Math.floor(TILE_TRANS_MS * 0.48));
         timers.push(switchTimer);
 
         const bridgeEndTimer = setTimeout(() => {
           if (token !== runToken) return;
-          overlay.classList.remove("gradient-bridge");
-        }, BRIDGE_DURATION_MS);
+          currentStageLabel = "video011.mp4";
+          overlay.classList.remove("tiles-active", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
+        }, TILE_TRANS_MS);
         timers.push(bridgeEndTimer);
       }, VIDEO_A_DURATION_MS);
       timers.push(bridgeTimer);
 
-      // Step 3: Finish cutscene and return to map
-      const totalCutsceneMs = VIDEO_A_DURATION_MS + BRIDGE_DURATION_MS + VIDEO_B_DURATION_MS;
+      // Step 3: Done
+      const totalMs = VIDEO_A_DURATION_MS + TILE_TRANS_MS + VIDEO_B_DURATION_MS;
       const doneTimer = setTimeout(() => {
         if (token !== runToken) return;
         videoA.pause();
         videoB.pause();
         clearCutsceneTimers();
-        overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
+        overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
         soundUnlockBtn.style.display = "none";
         currentStageLabel = "Back to Map";
         if (onDone) onDone();
-      }, totalCutsceneMs);
+      }, totalMs);
       timers.push(doneTimer);
     }
 
@@ -645,15 +701,16 @@
       rotAnimId = requestAnimationFrame(step);
     }
 
-    function runSequence() {
+    function runSequence(modeIdx = activeModeIndex) {
       const token = ++runToken;
+      activeModeIndex = modeIdx % TILE_MODES.length;
       cycleStartTime = performance.now();
-      currentStageLabel = "Map (7s)";
+      currentStageLabel = `Map → ${TILE_MODES[activeModeIndex].label}`;
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       clearCutsceneTimers();
-      overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
+      overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
       videoA.pause();
       videoB.pause();
       soundUnlockBtn.style.display = "none";
@@ -719,10 +776,16 @@
           syncLockedCallouts();
 
           smoothRotateToMinus25(token, () => {
-            playDualVideoCutscene(token, () => {
+            playDualVideoWithMotionTiles(activeModeIndex, token, () => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
+              if (autoCycle) {
+                const nextTimer = setTimeout(() => {
+                  if (token === runToken) runSequence((activeModeIndex + 1) % TILE_MODES.length);
+                }, 1200);
+                timers.push(nextTimer);
+              }
             });
           });
         }
@@ -779,10 +842,20 @@
         console.error("GeoJSON load error:", e);
       }
 
-      runSequence();
+      runSequence(0);
     });
 
-    document.getElementById("replayBtn").addEventListener("click", runSequence);
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      autoCycle = true;
+      runSequence(0);
+    });
+
+    document.querySelectorAll(".controls .btn[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        autoCycle = false;
+        runSequence(Number(btn.dataset.mode));
+      });
+    });
   </script>
 </body>
 </html>
