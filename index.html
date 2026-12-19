@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Alternating 15s Transitions (Ring Spin + Matte Zoom Blur)</title>
+  <title>Cyprus to Bangladesh - Gradient Iris Transition (7s Video)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -122,16 +122,16 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Cutscene Overlay */
+    /* Cutscene Overlay: Gradient Iris + Reticle Transition (7s) */
     #cutsceneOverlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: #05070d;
+      background: #0f172a;
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.14s linear;
+      transition: opacity 0.2s ease;
     }
     #cutsceneOverlay.active {
       opacity: 1;
@@ -143,107 +143,87 @@
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
-      will-change: transform, filter, -webkit-mask-image, mask-image;
+      transform: scale(1.14);
+      filter: blur(18px) saturate(1.25);
+      will-change: transform, filter;
     }
 
-    /* Transition 1 (video_1.mp4 style): Ring-Spin Defocus + Flash Reveal */
-    #cutsceneOverlay.mode-ring #cutsceneVideo {
-      animation: ringSpinFocusReveal 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    #cutsceneOverlay.grad-iris #cutsceneVideo {
+      animation: gradientIrisSettle 7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes ringSpinFocusReveal {
-      0% {
-        transform: scale(1.16);
-        filter: blur(26px) brightness(0.28) contrast(1.12);
-      }
-      55% {
-        transform: scale(1.07);
-        filter: blur(11px) brightness(1.38) contrast(1.15);
-      }
-      100% {
-        transform: scale(1.0);
-        filter: blur(0px) brightness(1.0);
-      }
+    @keyframes gradientIrisSettle {
+      0%   { transform: scale(1.16); filter: blur(20px) saturate(1.35) brightness(1.06); }
+      28%  { transform: scale(1.07); filter: blur(6px)  saturate(1.18) brightness(1.03); }
+      72%  { transform: scale(1.01); filter: blur(0px)  saturate(1.04) brightness(1.0); }
+      100% { transform: scale(1.04); filter: blur(5px)  saturate(1.12) brightness(0.95); }
     }
 
-    .ring-loader {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 82px;
-      height: 82px;
-      margin-left: -41px;
-      margin-top: -41px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.16);
-      border-top-color: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
-    }
-    #cutsceneOverlay.mode-ring .ring-loader {
-      opacity: 1;
-      animation: ringLoaderSpin 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes ringLoaderSpin {
-      0%   { transform: rotate(0deg) scale(0.85); opacity: 0.95; }
-      72%  { transform: rotate(620deg) scale(1.12); opacity: 0.9; }
-      100% { transform: rotate(760deg) scale(2.4); opacity: 0; }
-    }
-
-    /* Transition 2 (Reference): Glow / Particle Matte Reveal + Camera Zoom Blur */
-    #cutsceneOverlay.mode-matte #cutsceneVideo {
-      animation: fastSmoothMatteZoomBlur 0.95s cubic-bezier(0.05, 0.9, 0.15, 1) forwards;
-    }
-    @keyframes fastSmoothMatteZoomBlur {
-      0% {
-        transform: scale(1.28);
-        filter: blur(22px) brightness(1.42);
-        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.5) 16%, transparent 25%);
-        mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.5) 16%, transparent 25%);
-      }
-      45% {
-        transform: scale(1.09);
-        filter: blur(6px) brightness(1.14);
-        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 72%, rgba(0,0,0,0.92) 94%, transparent 100%);
-        mask-image: radial-gradient(circle at 50% 50%, #000 72%, rgba(0,0,0,0.92) 94%, transparent 100%);
-      }
-      100% {
-        transform: scale(1.0);
-        filter: blur(0px) brightness(1.0);
-        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
-        mask-image: radial-gradient(circle at 50% 50%, #000 100%, #000 100%);
-      }
-    }
-
-    .matte-glow-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 140px;
-      height: 140px;
-      transform: translate(-50%, -50%) scale(0.35);
-      border-radius: 50%;
-      border: 2.5px solid rgba(255, 224, 130, 0.92);
-      box-shadow:
-        0 0 34px rgba(255, 210, 90, 0.8),
-        inset 0 0 24px rgba(255, 255, 255, 0.4);
-      opacity: 0;
-      pointer-events: none;
-    }
-    #cutsceneOverlay.mode-matte .matte-glow-ring {
-      animation: fastGlowRing 0.72s cubic-bezier(0.05, 0.9, 0.15, 1) forwards;
-    }
-    @keyframes fastGlowRing {
-      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
-      100% { opacity: 0;    transform: translate(-50%, -50%) scale(10.5); }
-    }
-
-    #matteCanvas {
+    .gradient-wash {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      background: linear-gradient(
+        125deg,
+        rgba(232, 179, 200, 0.55) 0%,
+        rgba(249, 168, 118, 0.52) 48%,
+        rgba(147, 197, 253, 0.45) 100%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
       pointer-events: none;
+    }
+    #cutsceneOverlay.grad-iris .gradient-wash {
+      animation: gradientWashCycle 7s ease-in-out forwards;
+    }
+    @keyframes gradientWashCycle {
+      0%   { opacity: 0.92; }
+      45%  { opacity: 0.58; }
+      80%  { opacity: 0.08; }
+      100% { opacity: 0.65; }
+    }
+
+    .iris-reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .iris-circle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240px;
+      height: 240px;
+      margin-left: -120px;
+      margin-top: -120px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.08);
+      opacity: 0;
+    }
+    #cutsceneOverlay.grad-iris .iris-circle {
+      animation: irisExpand 7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes irisExpand {
+      0%   { opacity: 0.9; transform: scale(0.65); }
+      40%  { opacity: 0.85; transform: scale(2.35); }
+      82%  { opacity: 0.15; transform: scale(3.2); }
+      100% { opacity: 0.75; transform: scale(1.1); }
+    }
+
+    .reticle-line-h, .reticle-line-v {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.45);
+      opacity: 0;
+    }
+    .reticle-line-h { left: 0; right: 0; top: 50%; height: 1px; }
+    .reticle-line-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+    #cutsceneOverlay.grad-iris .reticle-line-h,
+    #cutsceneOverlay.grad-iris .reticle-line-v {
+      animation: reticleFade 7s ease-in-out forwards;
+    }
+    @keyframes reticleFade {
+      0%   { opacity: 0.65; }
+      65%  { opacity: 0.35; }
+      100% { opacity: 0; }
     }
 
     #soundUnlockBtn {
@@ -302,7 +282,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">T1 (Ring Spin)</span></div>
+    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">Gradient Iris (7s)</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -310,21 +290,23 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (15s Alternate Cycle)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → 7s Gradient Iris)</button>
   </div>
 
   <!-- Cutscene Overlay -->
   <div id="cutsceneOverlay">
     <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
-    <div class="ring-loader"></div>
-    <div class="matte-glow-ring"></div>
-    <canvas id="matteCanvas"></canvas>
+    <div class="gradient-wash"></div>
+    <div class="iris-reticle">
+      <div class="reticle-line-h"></div>
+      <div class="reticle-line-v"></div>
+      <div class="iris-circle"></div>
+    </div>
   </div>
 
   <script>
     const MAP_DURATION_MS = 7000;
-    const CUTSCENE_DURATION_MS = 8000;
-    const ALTERNATE_INTERVAL_MS = 15000; // প্রতি ১৫ সেকেন্ড পরপর T1 ↔ T2
+    const CUTSCENE_DURATION_MS = 7000; // ৭ সেকেন্ড ভিডিও ট্রানজিশন
     const CUTSCENE_VIDEO_SRC = "video011.mp4";
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
@@ -393,16 +375,11 @@
     const hudZoom = document.getElementById("hudZoom");
     const hudRot = document.getElementById("hudRot");
 
-    let cycleIndex = 0; // 0 => T1 (Ring Spin), 1 => T2 (Matte Zoom Blur)
     let cycleStartTime = performance.now();
-
-    function getTransitionLabel(idx) {
-      return idx % 2 === 0 ? "T1 (Ring Spin)" : "T2 (Matte Zoom Blur)";
-    }
 
     function updateHud(sec, target) {
       hudTime.textContent = `${sec.toFixed(2)}s`;
-      hudTrans.textContent = getTransitionLabel(cycleIndex);
+      hudTrans.textContent = "Gradient Iris (7s)";
       hudTarget.textContent = target;
       hudPitch.textContent = `${map.getPitch().toFixed(1)}°`;
       hudZoom.textContent = map.getZoom().toFixed(2);
@@ -516,79 +493,18 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Cutscene + Particles
+    // Cutscene + Real Sound Handling
     const overlay = document.getElementById("cutsceneOverlay");
     const videoEl = document.getElementById("cutsceneVideo");
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
-    const matteCanvas = document.getElementById("matteCanvas");
-    const mCtx = matteCanvas.getContext("2d");
-    let matteRaf = null;
     let cutsceneTimer = null;
     let cutsceneHudInterval = null;
-    let alternateTimer = null;
-
-    function resizeMatte() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      matteCanvas.width = window.innerWidth * dpr;
-      matteCanvas.height = window.innerHeight * dpr;
-      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeMatte();
-    window.addEventListener("resize", resizeMatte);
-
-    function triggerMatteParticles() {
-      if (matteRaf) cancelAnimationFrame(matteRaf);
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      const particles = Array.from({ length: 150 }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / 150 + (Math.random() - 0.5) * 0.16;
-        const speed = 5.5 + Math.random() * 11.5;
-        return {
-          x: cx + Math.cos(angle) * (8 + Math.random() * 24),
-          y: cy + Math.sin(angle) * (8 + Math.random() * 24),
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: 1.4 + Math.random() * 3.2,
-          alpha: 1,
-          decay: 0.022 + Math.random() * 0.018,
-          warm: Math.random() > 0.3
-        };
-      });
-
-      function draw() {
-        mCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        let alive = false;
-        for (const p of particles) {
-          if (p.alpha <= 0.02) continue;
-          alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.945;
-          p.vy *= 0.945;
-          p.alpha -= p.decay;
-
-          mCtx.save();
-          mCtx.globalAlpha = Math.max(0, p.alpha);
-          mCtx.fillStyle = p.warm ? "#fde68a" : "#f8fafc";
-          mCtx.shadowColor = p.warm ? "#f59e0b" : "#e2e8f0";
-          mCtx.shadowBlur = 10;
-          mCtx.beginPath();
-          mCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          mCtx.fill();
-          mCtx.restore();
-        }
-        if (alive) matteRaf = requestAnimationFrame(draw);
-      }
-      matteRaf = requestAnimationFrame(draw);
-    }
 
     function clearCutscene() {
       if (cutsceneTimer) clearTimeout(cutsceneTimer);
       if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
       cutsceneTimer = null;
       cutsceneHudInterval = null;
-      if (matteRaf) cancelAnimationFrame(matteRaf);
-      mCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
 
     async function playWithRealSound() {
@@ -613,19 +529,15 @@
       }
     });
 
-    function playVideoCutscene(modeClass, onDone) {
+    function playVideoCutscene(onDone) {
       clearCutscene();
-      overlay.classList.remove("mode-ring", "mode-matte");
+      overlay.classList.remove("grad-iris");
       void overlay.offsetWidth;
-      overlay.classList.add("active", modeClass);
+      overlay.classList.add("active", "grad-iris");
 
       videoEl.src = CUTSCENE_VIDEO_SRC;
       videoEl.currentTime = 0;
       playWithRealSound();
-
-      if (modeClass === "mode-matte") {
-        requestAnimationFrame(() => triggerMatteParticles());
-      }
 
       cutsceneHudInterval = setInterval(() => {
         const elapsed = (performance.now() - cycleStartTime) / 1000;
@@ -633,7 +545,7 @@
       }, 100);
 
       cutsceneTimer = setTimeout(() => {
-        overlay.classList.remove("active", "mode-ring", "mode-matte");
+        overlay.classList.remove("active", "grad-iris");
         soundUnlockBtn.style.display = "none";
         videoEl.pause();
         clearCutscene();
@@ -675,15 +587,13 @@
       rotAnimId = requestAnimationFrame(step);
     }
 
-    function runCycle(idx) {
-      cycleIndex = idx;
+    function runSequence() {
       cycleStartTime = performance.now();
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      if (alternateTimer) clearTimeout(alternateTimer);
       clearCutscene();
-      overlay.classList.remove("active", "mode-ring", "mode-matte");
+      overlay.classList.remove("active", "grad-iris");
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -702,13 +612,6 @@
       syncLockedCallouts();
       resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
-
-      const modeClass = cycleIndex % 2 === 0 ? "mode-ring" : "mode-matte";
-
-      // ১৫ সেকেন্ড পরপর পরবর্তী ট্রানজিশনে (T1 ↔ T2) সুইচ
-      alternateTimer = setTimeout(() => {
-        runCycle(cycleIndex + 1);
-      }, ALTERNATE_INTERVAL_MS);
 
       function frame(now) {
         const elapsed = now - cycleStartTime;
@@ -753,7 +656,7 @@
           syncLockedCallouts();
 
           smoothRotateToMinus25(() => {
-            playVideoCutscene(modeClass, () => {
+            playVideoCutscene(() => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
@@ -813,10 +716,10 @@
         console.error("GeoJSON load error:", e);
       }
 
-      runCycle(0);
+      runSequence();
     });
 
-    document.getElementById("replayBtn").addEventListener("click", () => runCycle(0));
+    document.getElementById("replayBtn").addEventListener("click", runSequence);
   </script>
 </body>
 </html>
