@@ -1,24 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Display a map</title>
-  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v4.0.2/maptiler-sdk.umd.min.js"></script>
-  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v4.0.2/maptiler-sdk.css" rel="stylesheet" />
+  <meta charset="utf-8" />
+  <title>MapTiler Basic - Cyprus Trim/Mask</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
   <style>
-    body { margin: 0; padding: 0; }
-    #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <script>
-      maptilersdk.config.apiKey = 'Get your own API key at https://www.maptiler.com/cloud/';
-      const map = new maptilersdk.Map({
-        container: 'map',
-        style: "basic", // ev. "https://www.yourdomain.com/styles/basic.json"
+    // আপনার MapTiler Basic style.json URL (API key থাকলে যুক্ত করুন)
+    const STYLE_URL = "https://api.maptiler.com/maps/basic-v2/style.json?key=YOUR_MAPTILER_KEY";
+
+    // বিশ্বস্ত GeoJSON সোর্স থেকে সাইপ্রাসের বাউন্ডারি (উদাহরণ: Natural Earth / countries GeoJSON)
+    const CYPRUS_GEOJSON_URL = "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_admin_0_countries.geojson";
+
+    const map = new maplibregl.Map({
+      container: "map",
+      style: STYLE_URL,
+      center: [33.4299, 35.1856], // Nicosia, Cyprus
+      zoom: 7.5,
+      maxBounds: [
+        [31.5, 34.2], // SW
+        [35.2, 36.0]  // NE
+      ]
+    });
+
+    map.on("load", async () => {
+      const res = await fetch(CYPRUS_GEOJSON_URL);
+      const countries = await res.json();
+
+      // সাইপ্রাসের Feature বের করা
+      const cyprus = countries.features.find(
+        (f) =>
+          f.properties?.ISO_A2 === "CY" ||
+          f.properties?.ADM0_A3 === "CYP" ||
+          f.properties?.NAME === "Cyprus"
+      );
+
+      if (!cyprus) {
+        console.error("Cyprus polygon not found");
+        return;
+      }
+
+      // ১) পুরো পৃথিবীর বক্স থেকে সাইপ্রাস বাদ দিয়ে Inverted Mask তৈরি
+      const worldBox = turf.bboxPolygon([-180, -85, 180, 85]);
+      const maskPolygon = turf.mask(cyprus); // Turf v7-এ সরাসরি inverse mask বানায়; পুরনো ভার্সনে turf.difference(worldBox, cyprus)
+
+      map.addSource("cyprus-mask", {
+        type: "geojson",
+        data: maskPolygon || worldBox
       });
+
+      map.addLayer({
+        id: "cyprus-outside-mask",
+        type: "fill",
+        source: "cyprus-mask",
+        paint: {
+          "fill-color": "#f4f6f8",
+          "fill-opacity": 0.96
+        }
+      });
+
+      // ২) সাইপ্রাসের স্পষ্ট বর্ডার লাইন
+      map.addSource("cyprus-border", {
+        type: "geojson",
+        data: cyprus
+      });
+
+      map.addLayer({
+        id: "cyprus-border-line",
+        type: "line",
+        source: "cyprus-border",
+        paint: {
+          "line-color": "#0f172a",
+          "line-width": 2.5
+        }
+      });
+    });
   </script>
 </body>
 </html>
