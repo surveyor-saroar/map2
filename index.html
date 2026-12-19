@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Map Animation</title>
+  <title>Cyprus to Bangladesh - Reference Callout HUD</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -14,99 +14,117 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* কন্ট্রোল বাটন (পুনরায় অ্যানিমেশন চালানোর জন্য) */
+    /* বাম পাশের কোনায় HUD প্যানেল */
+    .hud-panel {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 25;
+      background: rgba(18, 12, 32, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #f3e8ff;
+      min-width: 220px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+    }
+    .hud-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #c084fc;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 4px 0;
+      font-family: Consolas, monospace;
+    }
+    .hud-label { color: #cbd5e1; }
+    .hud-val { color: #ffffff; font-weight: 700; }
+
+    /* নিচের কন্ট্রোল */
     .controls {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      z-index: 20; display: flex; gap: 10px;
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 25; display: flex; gap: 10px;
     }
     .btn {
-      background: rgba(15, 23, 42, 0.85); color: #fff;
-      border: 1px solid rgba(192, 132, 252, 0.6);
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      border: 1px solid rgba(192, 132, 252, 0.65);
       padding: 10px 20px; border-radius: 999px;
       cursor: pointer; font-size: 14px; font-weight: 600;
       backdrop-filter: blur(8px); transition: 0.2s;
     }
-    .btn:hover { background: #a855f7; border-color: #c084fc; }
+    .btn:hover { background: #a855f7; }
 
-    /* লাইলাক লিডার লাইনসহ কলআউট স্টাইল */
-    .callout-wrapper {
-      position: relative;
+    /* রেফারেন্স স্টাইল লাইলাক কলআউট */
+    .ref-callout {
       display: flex;
-      flex-direction: column;
       align-items: center;
       pointer-events: none;
       opacity: 0;
-      transform: translateY(14px) scale(0.92);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .callout-wrapper.visible {
+    .ref-callout.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
-
-    .callout-card {
-      background: rgba(24, 15, 42, 0.92);
-      border: 2px solid #c084fc;
-      box-shadow: 0 8px 28px rgba(168, 85, 247, 0.45);
-      color: #f8fafc;
-      padding: 10px 16px;
-      border-radius: 10px;
-      min-width: 145px;
-      text-align: center;
+    .ref-svg {
+      width: 138px;
+      height: 92px;
+      overflow: visible;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.55));
+    }
+    .ref-text {
+      margin-left: 6px;
+      margin-top: -18px;
+      background: rgba(20, 12, 36, 0.88);
+      border-left: 2px solid #c084fc;
+      padding: 6px 12px;
+      border-radius: 0 8px 8px 0;
       backdrop-filter: blur(6px);
+      max-width: 230px;
     }
-    .callout-card .title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #e9d5ff;
-      letter-spacing: 0.3px;
+    .ref-heading {
+      color: #f3e8ff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.15;
     }
-    .callout-card .subtitle {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    /* লিডার লাইন (Lilac) */
-    .leader-line {
-      width: 2.5px;
-      height: 44px;
-      background: linear-gradient(to bottom, #c084fc, #a855f7);
-      box-shadow: 0 0 8px rgba(192, 132, 252, 0.8);
-    }
-
-    /* সেন্টার ডট + পালস */
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #c084fc;
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 12px #a855f7;
-      position: relative;
-    }
-    .dot::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 2px solid #c084fc;
-      animation: pulse 1.8s infinite ease-out;
-    }
-    @keyframes pulse {
-      0% { transform: scale(0.7); opacity: 0.9; }
-      100% { transform: scale(2.1); opacity: 0; }
+    .ref-sub {
+      color: #d8b4fe;
+      font-size: 11.5px;
+      line-height: 1.35;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
+
+  <!-- বাম পাশের কোনায় HUD -->
+  <div class="hud-panel">
+    <div class="hud-title">Camera Telemetry</div>
+    <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
+    <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
+    <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
+    <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
+    <div class="hud-row"><span class="hud-label">রোটেশন (Rot):</span><span class="hud-val" id="hudRot">0.0°</span></div>
+  </div>
+
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ অ্যানিমেশন আবার চালান (5s)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (5s + -25° Rot)</button>
   </div>
 
   <script>
-    // আপনার MapTiler key দিন; খালি থাকলে OSM স্টাইল ব্যবহার হবে
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
       ? `https://api.maptiler.com/maps/basic-v2/style.json?key=${MAPTILER_KEY}`
@@ -123,7 +141,6 @@
           layers: [{ id: "osm-layer", type: "raster", source: "osm" }]
         };
 
-    // সাইপ্রাস ও বাংলাদেশের সেন্টার কোঅর্ডিনেট [lng, lat]
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
 
@@ -131,39 +148,56 @@
       container: "map",
       style: STYLE_URL,
       center: CYPRUS_CENTER,
-      zoom: 6.8,
+      zoom: 6.5,
       pitch: 40,
-      bearing: -15,
+      bearing: 0,
       antialias: true
     });
 
-    // কলআউট তৈরির হেল্পার
-    function createCalloutElement(title, subtitle) {
-      const el = document.createElement("div");
-      el.className = "callout-wrapper";
-      el.innerHTML = `
-        <div class="callout-card">
-          <div class="title">${title}</div>
-          <div class="subtitle">${subtitle}</div>
-        </div>
-        <div class="leader-line"></div>
-        <div class="dot"></div>
-      `;
-      return el;
+    // HUD refs
+    const hudTime = document.getElementById("hudTime");
+    const hudTarget = document.getElementById("hudTarget");
+    const hudPitch = document.getElementById("hudPitch");
+    const hudZoom = document.getElementById("hudZoom");
+    const hudRot = document.getElementById("hudRot");
+
+    function updateHud(sec, target) {
+      hudTime.textContent = `${sec.toFixed(2)}s`;
+      hudTarget.textContent = target;
+      hudPitch.textContent = `${map.getPitch().toFixed(1)}°`;
+      hudZoom.textContent = map.getZoom().toFixed(2);
+      hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    const cyprusCalloutEl = createCalloutElement("সাইপ্রাস (Cyprus)", "যাত্রা শুরু • Nicosia");
-    const bdCalloutEl = createCalloutElement("বাংলাদেশ (Bangladesh)", "গন্তব্য • Dhaka Center");
+    // রেফারেন্স স্টাইল কলআউট (ডট -> লিডার -> অনুভূমিক -> তির্যক বার + টেক্সট)
+    function createReferenceCallout(heading, subtitle) {
+      const wrap = document.createElement("div");
+      wrap.className = "ref-callout";
+      wrap.innerHTML = `
+        <svg class="ref-svg" viewBox="0 0 140 96">
+          <circle cx="14" cy="82" r="6" fill="#c084fc" />
+          <polyline points="14,82 46,42 108,42" fill="none" stroke="#c084fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <polygon points="103,82 114,82 134,12 123,12" fill="#c084fc" />
+        </svg>
+        <div class="ref-text">
+          <div class="ref-heading">${heading}</div>
+          <div class="ref-sub">${subtitle}</div>
+        </div>
+      `;
+      return wrap;
+    }
 
-    new maplibregl.Marker({ element: cyprusCalloutEl, anchor: "bottom" })
+    const cyprusCallout = createReferenceCallout("সাইপ্রাস", "যাত্রা শুরু • পূর্ব ভূমধ্যসাগর");
+    const bdCallout = createReferenceCallout("বাংলাদেশ", "গন্তব্য • দক্ষিণ এশিয়া");
+
+    new maplibregl.Marker({ element: cyprusCallout, anchor: "bottom-left", offset: [-14, 14] })
       .setLngLat(CYPRUS_CENTER)
       .addTo(map);
 
-    new maplibregl.Marker({ element: bdCalloutEl, anchor: "bottom" })
+    new maplibregl.Marker({ element: bdCallout, anchor: "bottom-left", offset: [-14, 14] })
       .setLngLat(BD_CENTER)
       .addTo(map);
 
-    // সাইপ্রাস → বাংলাদেশ গ্রেট-সার্কেল আর্ক (রুট লাইন)
     const fullArc = turf.greatCircle(
       turf.point(CYPRUS_CENTER),
       turf.point(BD_CENTER),
@@ -171,91 +205,98 @@
     );
     const arcCoords = fullArc.geometry.coordinates;
 
-    let animFrameId = null;
+    let animId = null;
+    let rotAnimId = null;
 
-    function startAnimation() {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+    function smoothRotateToMinus25() {
+      if (rotAnimId) cancelAnimationFrame(rotAnimId);
+      const startBearing = map.getBearing();
+      const targetBearing = -25; // ডান থেকে বামে 25°
+      const rotDuration = 1400;
+      const t0 = performance.now();
 
-      // রিসেট
-      bdCalloutEl.classList.remove("visible");
-      cyprusCalloutEl.classList.add("visible");
+      function step(now) {
+        const p = Math.min((now - t0) / rotDuration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const b = startBearing + (targetBearing - startBearing) * ease;
+        map.setBearing(b);
+        updateHud(5 + (now - t0) / 1000, "Bangladesh");
+        if (p < 1) {
+          rotAnimId = requestAnimationFrame(step);
+        }
+      }
+      rotAnimId = requestAnimationFrame(step);
+    }
 
-      const routeSource = map.getSource("flight-route");
-      if (routeSource) {
-        routeSource.setData({
+    function runSequence() {
+      if (animId) cancelAnimationFrame(animId);
+      if (rotAnimId) cancelAnimationFrame(rotAnimId);
+
+      bdCallout.classList.remove("visible");
+      cyprusCallout.classList.add("visible");
+
+      const routeSrc = map.getSource("flight-route");
+      if (routeSrc) {
+        routeSrc.setData({
           type: "Feature",
           geometry: { type: "LineString", coordinates: [arcCoords[0], arcCoords[0]] }
         });
       }
 
-      // শুরুতে সাইপ্রাসের ওপর ক্যামেরা পজিশন
       map.jumpTo({
         center: CYPRUS_CENTER,
-        zoom: 6.8,
-        pitch: 42,
-        bearing: -18
+        zoom: 6.5,
+        pitch: 40,
+        bearing: 0
       });
+      updateHud(0, "Cyprus");
 
-      // ৫ সেকেন্ডের ক্যামেরা + রুট অ্যানিমেশন
       const duration = 5000;
       const startTime = performance.now();
 
       function frame(now) {
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-        // মসৃণ Ease-In-Out কার্ভ
-        const ease = t < 0.5
-          ? 2 * t * t
-          : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-        // রুট লাইন ধীরে ধীরে ড্র করা
         const count = Math.max(2, Math.floor(ease * arcCoords.length));
         const currentCoords = arcCoords.slice(0, count);
         const head = currentCoords[currentCoords.length - 1];
 
-        if (routeSource) {
-          routeSource.setData({
+        if (routeSrc) {
+          routeSrc.setData({
             type: "Feature",
             geometry: { type: "LineString", coordinates: currentCoords }
           });
         }
 
-        // ক্যামেরা মুভমেন্ট: জুম (মাঝপথে জুম-আউট, শেষে জুম-ইন), পিচ (Z-tilt), রোটেশন (bearing)
-        const zoom = 6.8 - Math.sin(t * Math.PI) * 2.5 - t * 0.4; // মাঝপথে ~4.3, শেষে ~6.4
-        const pitch = 42 + Math.sin(t * Math.PI) * 18;           // মাঝপথে 60° টিল্ট
-        const bearing = -18 + ease * 34;                         // -18° থেকে +16° রোটেশন
+        const zoom = 6.5 - Math.sin(t * Math.PI) * 2.4;
+        const pitch = 40 + Math.sin(t * Math.PI) * 16;
 
         map.jumpTo({
           center: head,
           zoom,
           pitch,
-          bearing
+          bearing: 0
         });
+        updateHud(elapsed / 1000, t < 0.5 ? "Cyprus → Transit" : "Bangladesh");
 
         if (t < 1) {
-          animFrameId = requestAnimationFrame(frame);
+          animId = requestAnimationFrame(frame);
         } else {
-          // বাংলাদেশে পৌঁছানোর সাথে সাথে কলআউট ভেসে উঠবে
-          bdCalloutEl.classList.add("visible");
-          map.easeTo({
-            center: BD_CENTER,
-            zoom: 6.4,
-            pitch: 45,
-            bearing: 0,
-            duration: 900
-          });
+          // বাংলাদেশে পৌঁছানো মাত্রই কলআউট + ডান থেকে বামে -25° স্মুথ রোটেশন
+          map.jumpTo({ center: BD_CENTER, zoom: 6.2, pitch: 44 });
+          bdCallout.classList.add("visible");
+          smoothRotateToMinus25();
         }
       }
 
-      // প্রথম ০.৬ সেকেন্ড সাইপ্রাসের কলআউট দেখিয়ে যাত্রা শুরু
       setTimeout(() => {
-        animFrameId = requestAnimationFrame(frame);
-      }, 600);
+        animId = requestAnimationFrame(frame);
+      }, 500);
     }
 
     map.on("load", async () => {
-      // ফ্লাইট রুট সোর্স ও লেয়ার (লাইলাক রঙ)
       map.addSource("flight-route", {
         type: "geojson",
         data: {
@@ -268,30 +309,18 @@
         id: "flight-route-glow",
         type: "line",
         source: "flight-route",
-        paint: {
-          "line-color": "#c084fc",
-          "line-width": 8,
-          "line-opacity": 0.35,
-          "line-blur": 4
-        }
+        paint: { "line-color": "#c084fc", "line-width": 8, "line-opacity": 0.35, "line-blur": 4 }
       });
 
       map.addLayer({
         id: "flight-route-line",
         type: "line",
         source: "flight-route",
-        paint: {
-          "line-color": "#e9d5ff",
-          "line-width": 3,
-          "line-dasharray": [2, 1.5]
-        }
+        paint: { "line-color": "#e9d5ff", "line-width": 3, "line-dasharray": [2, 1.5] }
       });
 
-      // সাইপ্রাস ও বাংলাদেশের বর্ডার GeoJSON লোড
       try {
-        const res = await fetch(
-          "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
-        );
+        const res = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
         const countries = await res.json();
 
         const cyprus = countries.features.find(
@@ -303,44 +332,23 @@
 
         if (cyprus) {
           map.addSource("cyprus-border", { type: "geojson", data: cyprus });
-          map.addLayer({
-            id: "cyprus-fill",
-            type: "fill",
-            source: "cyprus-border",
-            paint: { "fill-color": "#c084fc", "fill-opacity": 0.14 }
-          });
-          map.addLayer({
-            id: "cyprus-line",
-            type: "line",
-            source: "cyprus-border",
-            paint: { "line-color": "#a855f7", "line-width": 3 }
-          });
+          map.addLayer({ id: "cyprus-fill", type: "fill", source: "cyprus-border", paint: { "fill-color": "#c084fc", "fill-opacity": 0.14 } });
+          map.addLayer({ id: "cyprus-line", type: "line", source: "cyprus-border", paint: { "line-color": "#a855f7", "line-width": 3 } });
         }
 
         if (bangladesh) {
           map.addSource("bd-border", { type: "geojson", data: bangladesh });
-          map.addLayer({
-            id: "bd-fill",
-            type: "fill",
-            source: "bd-border",
-            paint: { "fill-color": "#c084fc", "fill-opacity": 0.16 }
-          });
-          map.addLayer({
-            id: "bd-line",
-            type: "line",
-            source: "bd-border",
-            paint: { "line-color": "#c084fc", "line-width": 3.5 }
-          });
+          map.addLayer({ id: "bd-fill", type: "fill", source: "bd-border", paint: { "fill-color": "#c084fc", "fill-opacity": 0.16 } });
+          map.addLayer({ id: "bd-line", type: "line", source: "bd-border", paint: { "line-color": "#c084fc", "line-width": 3.5 } });
         }
       } catch (e) {
-        console.error("Border GeoJSON load error:", e);
+        console.error("GeoJSON load error:", e);
       }
 
-      // অ্যানিমেশন শুরু
-      startAnimation();
+      runSequence();
     });
 
-    document.getElementById("replayBtn").addEventListener("click", startAnimation);
+    document.getElementById("replayBtn").addEventListener("click", runSequence);
   </script>
 </body>
 </html>
