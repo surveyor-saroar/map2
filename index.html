@@ -1,33 +1,112 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>MapTiler Basic - World Visible, Cyprus Border Only</title>
+  <title>Cyprus to Bangladesh - Map Animation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
-    #debug {
-      position: fixed; top: 10px; left: 10px; z-index: 10;
-      background: rgba(15, 23, 42, 0.9); color: #fff;
-      padding: 8px 12px; border-radius: 6px; font: 12px/1.4 monospace;
-      max-width: 90vw; display: none;
+    html, body, #map {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #0f172a;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* কন্ট্রোল বাটন (পুনরায় অ্যানিমেশন চালানোর জন্য) */
+    .controls {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 10px;
+    }
+    .btn {
+      background: rgba(15, 23, 42, 0.85); color: #fff;
+      border: 1px solid rgba(192, 132, 252, 0.6);
+      padding: 10px 20px; border-radius: 999px;
+      cursor: pointer; font-size: 14px; font-weight: 600;
+      backdrop-filter: blur(8px); transition: 0.2s;
+    }
+    .btn:hover { background: #a855f7; border-color: #c084fc; }
+
+    /* লাইলাক লিডার লাইনসহ কলআউট স্টাইল */
+    .callout-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .callout-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .callout-card {
+      background: rgba(24, 15, 42, 0.92);
+      border: 2px solid #c084fc;
+      box-shadow: 0 8px 28px rgba(168, 85, 247, 0.45);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      min-width: 145px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .callout-card .title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e9d5ff;
+      letter-spacing: 0.3px;
+    }
+    .callout-card .subtitle {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* লিডার লাইন (Lilac) */
+    .leader-line {
+      width: 2.5px;
+      height: 44px;
+      background: linear-gradient(to bottom, #c084fc, #a855f7);
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.8);
+    }
+
+    /* সেন্টার ডট + পালস */
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #c084fc;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px #a855f7;
+      position: relative;
+    }
+    .dot::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid #c084fc;
+      animation: pulse 1.8s infinite ease-out;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <div id="debug"></div>
   <div id="map"></div>
-  <script>
-    const debugEl = document.getElementById("debug");
-    function showError(msg) {
-      debugEl.style.display = "block";
-      debugEl.textContent = msg;
-      console.error(msg);
-    }
+  <div class="controls">
+    <button class="btn" id="replayBtn">▶ অ্যানিমেশন আবার চালান (5s)</button>
+  </div>
 
-    // আপনার MapTiler key দিন; খালি থাকলে OSM ফলব্যাক স্টাইল চলবে
+  <script>
+    // আপনার MapTiler key দিন; খালি থাকলে OSM স্টাইল ব্যবহার হবে
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
       ? `https://api.maptiler.com/maps/basic-v2/style.json?key=${MAPTILER_KEY}`
@@ -44,86 +123,224 @@
           layers: [{ id: "osm-layer", type: "raster", source: "osm" }]
         };
 
+    // সাইপ্রাস ও বাংলাদেশের সেন্টার কোঅর্ডিনেট [lng, lat]
+    const CYPRUS_CENTER = [33.4299, 35.1856];
+    const BD_CENTER = [90.3563, 23.6850];
+
     const map = new maplibregl.Map({
       container: "map",
       style: STYLE_URL,
-      center: [33.4299, 35.1856],
-      zoom: 6.5
+      center: CYPRUS_CENTER,
+      zoom: 6.8,
+      pitch: 40,
+      bearing: -15,
+      antialias: true
     });
 
-    map.on("error", (e) => {
-      showError("Map error: " + (e.error?.message || JSON.stringify(e)));
-    });
+    // কলআউট তৈরির হেল্পার
+    function createCalloutElement(title, subtitle) {
+      const el = document.createElement("div");
+      el.className = "callout-wrapper";
+      el.innerHTML = `
+        <div class="callout-card">
+          <div class="title">${title}</div>
+          <div class="subtitle">${subtitle}</div>
+        </div>
+        <div class="leader-line"></div>
+        <div class="dot"></div>
+      `;
+      return el;
+    }
+
+    const cyprusCalloutEl = createCalloutElement("সাইপ্রাস (Cyprus)", "যাত্রা শুরু • Nicosia");
+    const bdCalloutEl = createCalloutElement("বাংলাদেশ (Bangladesh)", "গন্তব্য • Dhaka Center");
+
+    new maplibregl.Marker({ element: cyprusCalloutEl, anchor: "bottom" })
+      .setLngLat(CYPRUS_CENTER)
+      .addTo(map);
+
+    new maplibregl.Marker({ element: bdCalloutEl, anchor: "bottom" })
+      .setLngLat(BD_CENTER)
+      .addTo(map);
+
+    // সাইপ্রাস → বাংলাদেশ গ্রেট-সার্কেল আর্ক (রুট লাইন)
+    const fullArc = turf.greatCircle(
+      turf.point(CYPRUS_CENTER),
+      turf.point(BD_CENTER),
+      { npoints: 180 }
+    );
+    const arcCoords = fullArc.geometry.coordinates;
+
+    let animFrameId = null;
+
+    function startAnimation() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      // রিসেট
+      bdCalloutEl.classList.remove("visible");
+      cyprusCalloutEl.classList.add("visible");
+
+      const routeSource = map.getSource("flight-route");
+      if (routeSource) {
+        routeSource.setData({
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: [arcCoords[0], arcCoords[0]] }
+        });
+      }
+
+      // শুরুতে সাইপ্রাসের ওপর ক্যামেরা পজিশন
+      map.jumpTo({
+        center: CYPRUS_CENTER,
+        zoom: 6.8,
+        pitch: 42,
+        bearing: -18
+      });
+
+      // ৫ সেকেন্ডের ক্যামেরা + রুট অ্যানিমেশন
+      const duration = 5000;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+
+        // মসৃণ Ease-In-Out কার্ভ
+        const ease = t < 0.5
+          ? 2 * t * t
+          : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        // রুট লাইন ধীরে ধীরে ড্র করা
+        const count = Math.max(2, Math.floor(ease * arcCoords.length));
+        const currentCoords = arcCoords.slice(0, count);
+        const head = currentCoords[currentCoords.length - 1];
+
+        if (routeSource) {
+          routeSource.setData({
+            type: "Feature",
+            geometry: { type: "LineString", coordinates: currentCoords }
+          });
+        }
+
+        // ক্যামেরা মুভমেন্ট: জুম (মাঝপথে জুম-আউট, শেষে জুম-ইন), পিচ (Z-tilt), রোটেশন (bearing)
+        const zoom = 6.8 - Math.sin(t * Math.PI) * 2.5 - t * 0.4; // মাঝপথে ~4.3, শেষে ~6.4
+        const pitch = 42 + Math.sin(t * Math.PI) * 18;           // মাঝপথে 60° টিল্ট
+        const bearing = -18 + ease * 34;                         // -18° থেকে +16° রোটেশন
+
+        map.jumpTo({
+          center: head,
+          zoom,
+          pitch,
+          bearing
+        });
+
+        if (t < 1) {
+          animFrameId = requestAnimationFrame(frame);
+        } else {
+          // বাংলাদেশে পৌঁছানোর সাথে সাথে কলআউট ভেসে উঠবে
+          bdCalloutEl.classList.add("visible");
+          map.easeTo({
+            center: BD_CENTER,
+            zoom: 6.4,
+            pitch: 45,
+            bearing: 0,
+            duration: 900
+          });
+        }
+      }
+
+      // প্রথম ০.৬ সেকেন্ড সাইপ্রাসের কলআউট দেখিয়ে যাত্রা শুরু
+      setTimeout(() => {
+        animFrameId = requestAnimationFrame(frame);
+      }, 600);
+    }
 
     map.on("load", async () => {
+      // ফ্লাইট রুট সোর্স ও লেয়ার (লাইলাক রঙ)
+      map.addSource("flight-route", {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] }
+        }
+      });
+
+      map.addLayer({
+        id: "flight-route-glow",
+        type: "line",
+        source: "flight-route",
+        paint: {
+          "line-color": "#c084fc",
+          "line-width": 8,
+          "line-opacity": 0.35,
+          "line-blur": 4
+        }
+      });
+
+      map.addLayer({
+        id: "flight-route-line",
+        type: "line",
+        source: "flight-route",
+        paint: {
+          "line-color": "#e9d5ff",
+          "line-width": 3,
+          "line-dasharray": [2, 1.5]
+        }
+      });
+
+      // সাইপ্রাস ও বাংলাদেশের বর্ডার GeoJSON লোড
       try {
-        const sources = [
-          "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson",
-          "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_admin_0_countries.geojson"
-        ];
+        const res = await fetch(
+          "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
+        );
+        const countries = await res.json();
 
-        let countries = null;
-        for (const url of sources) {
-          try {
-            const res = await fetch(url);
-            if (res.ok) {
-              countries = await res.json();
-              break;
-            }
-          } catch (_) {}
+        const cyprus = countries.features.find(
+          (f) => f.properties?.["ISO3166-1-Alpha-2"] === "CY" || f.properties?.ADMIN === "Cyprus"
+        );
+        const bangladesh = countries.features.find(
+          (f) => f.properties?.["ISO3166-1-Alpha-2"] === "BD" || f.properties?.ADMIN === "Bangladesh"
+        );
+
+        if (cyprus) {
+          map.addSource("cyprus-border", { type: "geojson", data: cyprus });
+          map.addLayer({
+            id: "cyprus-fill",
+            type: "fill",
+            source: "cyprus-border",
+            paint: { "fill-color": "#c084fc", "fill-opacity": 0.14 }
+          });
+          map.addLayer({
+            id: "cyprus-line",
+            type: "line",
+            source: "cyprus-border",
+            paint: { "line-color": "#a855f7", "line-width": 3 }
+          });
         }
 
-        if (!countries) {
-          showError("Cyprus GeoJSON fetch failed (CORS or network).");
-          return;
+        if (bangladesh) {
+          map.addSource("bd-border", { type: "geojson", data: bangladesh });
+          map.addLayer({
+            id: "bd-fill",
+            type: "fill",
+            source: "bd-border",
+            paint: { "fill-color": "#c084fc", "fill-opacity": 0.16 }
+          });
+          map.addLayer({
+            id: "bd-line",
+            type: "line",
+            source: "bd-border",
+            paint: { "line-color": "#c084fc", "line-width": 3.5 }
+          });
         }
-
-        const cyprus = countries.features.find((f) => {
-          const p = f.properties || {};
-          return (
-            p["ISO3166-1-Alpha-2"] === "CY" ||
-            p.ISO_A2 === "CY" ||
-            p.ADM0_A3 === "CYP" ||
-            p.name === "Cyprus" ||
-            p.ADMIN === "Cyprus"
-          );
-        });
-
-        if (!cyprus) {
-          showError("Cyprus feature not found in GeoJSON.");
-          return;
-        }
-
-        map.addSource("cyprus-border", {
-          type: "geojson",
-          data: cyprus
-        });
-
-        // ভেতরে হালকা স্বচ্ছ tint (চাইলে opacity 0 করে দিন)
-        map.addLayer({
-          id: "cyprus-subtle-fill",
-          type: "fill",
-          source: "cyprus-border",
-          paint: {
-            "fill-color": "#0284c7",
-            "fill-opacity": 0.08
-          }
-        });
-
-        // শুধু সাইপ্রাসের বর্ডার লাইন
-        map.addLayer({
-          id: "cyprus-border-line",
-          type: "line",
-          source: "cyprus-border",
-          paint: {
-            "line-color": "#dc2626",
-            "line-width": 3
-          }
-        });
-      } catch (err) {
-        showError("Runtime error: " + err.message);
+      } catch (e) {
+        console.error("Border GeoJSON load error:", e);
       }
+
+      // অ্যানিমেশন শুরু
+      startAnimation();
     });
+
+    document.getElementById("replayBtn").addEventListener("click", startAnimation);
   </script>
 </body>
 </html>
