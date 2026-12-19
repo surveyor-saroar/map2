@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Directional SVG Bird Stream</title>
+  <title>Cyprus to Bangladesh - Sleek SVG Bird Formation (7s)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -126,7 +126,7 @@
 <body>
   <div id="map"></div>
 
-  <!-- Directional Diagonal SVG Bird Stream -->
+  <!-- Sleek SVG Bird Formation (6 -> 4 -> 3 -> 2) -->
   <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
 
   <!-- Locked Callouts -->
@@ -167,7 +167,7 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (Directional Flock + 5s + -25°)</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (6→4→3→2 • 7s + -25°)</button>
   </div>
 
   <script>
@@ -244,49 +244,58 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // Reference-inspired diagonal stream (Birds flying.png) facing flight direction
+    // Tiered formation: Front 6 -> 4 -> 3 -> 2 (rear), sleek narrow-winged SVG birds
     const SVG_NS = "http://www.w3.org/2000/svg";
     const birdLayer = document.getElementById("birdLayer");
-    const BIRD_COUNT = 32;
-    const MIN_SPACING_PX = 34;
+    const FORMATION_ROWS = [
+      { count: 6, along:  95, spacing: 34, scale: 1.00 }, // সামনে ৫/৬টি
+      { count: 4, along:  15, spacing: 38, scale: 0.90 }, // পেছনে ৩/৪টি
+      { count: 3, along: -65, spacing: 40, scale: 0.80 }, // তার পেছনে ২/৩টি
+      { count: 2, along: -140, spacing: 42, scale: 0.70 } // একদম পেছনে ১/২টি
+    ];
     let svgBirds = [];
 
     function initSvgBirds() {
       birdLayer.innerHTML = "";
-      svgBirds = Array.from({ length: BIRD_COUNT }, (_, i) => {
-        const g = document.createElementNS(SVG_NS, "g");
-        const path = document.createElementNS(SVG_NS, "path");
-        path.setAttribute("fill", "#0b1120");
-        path.setAttribute("stroke", "#f8fafc");
-        path.setAttribute("stroke-width", "0.4");
-        path.setAttribute("stroke-opacity", "0.45");
-        g.appendChild(path);
-        birdLayer.appendChild(g);
+      svgBirds = [];
+      let id = 0;
 
-        // Along-track (ahead/behind) + cross-track (diagonal spread)
-        const progressRank = i / (BIRD_COUNT - 1); // 0 = rear/tail, 1 = lead birds
-        const alongOffset = (progressRank - 0.5) * 230;
-        const spreadBand = ((i % 4) - 1.5) * 34 + Math.sin(i * 1.9) * 14;
+      FORMATION_ROWS.forEach((row, rowIdx) => {
+        for (let c = 0; c < row.count; c++) {
+          const g = document.createElementNS(SVG_NS, "g");
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("fill", "#0b1120");
+          path.setAttribute("stroke", "#f8fafc");
+          path.setAttribute("stroke-width", "0.35");
+          path.setAttribute("stroke-opacity", "0.4");
+          g.appendChild(path);
+          birdLayer.appendChild(g);
 
-        return {
-          g,
-          path,
-          x: 0, y: 0,
-          vx: 0, vy: 0,
-          alongOffset,
-          spreadBand,
-          scale: 0.58 + progressRank * 0.52, // সামনে একটু বড়, পেছনে একটু ছোট (depth)
-          phase: i * 0.62,
-          flapSpeed: 0.22 + (i % 5) * 0.03
-        };
+          const across = (c - (row.count - 1) / 2) * row.spacing + ((rowIdx % 2) * 8 - 4);
+          // হালকা V-curve অফসেট যাতে দেখতে প্রাকৃতিক লাগে
+          const vLag = -Math.abs(across) * 0.28;
+
+          svgBirds.push({
+            g,
+            path,
+            x: 0, y: 0,
+            vx: 0, vy: 0,
+            alongOffset: row.along + vLag,
+            spreadBand: across,
+            scale: row.scale,
+            phase: id * 0.72,
+            flapSpeed: 0.22 + (id % 4) * 0.03
+          });
+          id++;
+        }
       });
     }
 
     function resetBirdsAt(lngLat) {
       const p = map.project(lngLat);
       for (const b of svgBirds) {
-        b.x = p.x + b.alongOffset * 0.35;
-        b.y = p.y + b.spreadBand * 0.35;
+        b.x = p.x + b.alongOffset * 0.3;
+        b.y = p.y + b.spreadBand * 0.3;
         b.vx = 0;
         b.vy = 0;
       }
@@ -296,73 +305,46 @@
       const headPx = map.project(headLngLat);
       const nextPx = map.project(nextLngLat);
 
-      // গন্তব্যের দিকে (বাংলাদেশের দিকে) উড়ন্ত ভেক্টর
       let dxDir = nextPx.x - headPx.x;
       let dyDir = nextPx.y - headPx.y;
       const len = Math.hypot(dxDir, dyDir) || 1;
       dxDir /= len;
       dyDir /= len;
 
-      // লম্ব ভেক্টর (ডায়াগোনাল ফ্লকের প্রস্থ)
       const perpX = -dyDir;
       const perpY = dxDir;
-
       const flightAngleDeg = (Math.atan2(dyDir, dxDir) * 180) / Math.PI;
       const altitudeLift = -85 * Math.sin(t * Math.PI);
 
-      // 1. Stream targets aligned strictly with flight vector (never facing the viewer)
-      const targets = svgBirds.map((b, i) => {
-        const wave = Math.sin(t * Math.PI * 2.5 + b.phase) * 9;
-        const along = b.alongOffset + Math.cos(t * 5 + i) * 7;
-        const across = b.spreadBand + wave;
-        return {
-          x: headPx.x + dxDir * along + perpX * across,
-          y: headPx.y + dyDir * along + perpY * across + altitudeLift
-        };
-      });
-
-      // 2. Separation steering so birds stay spaced apart
       for (let i = 0; i < svgBirds.length; i++) {
         const a = svgBirds[i];
-        let sepX = 0;
-        let sepY = 0;
+        const sway = Math.sin(t * Math.PI * 2.5 + a.phase) * 7;
+        const targetX = headPx.x + dxDir * a.alongOffset + perpX * (a.spreadBand + sway);
+        const targetY = headPx.y + dyDir * a.alongOffset + perpY * (a.spreadBand + sway) + altitudeLift;
 
-        for (let j = 0; j < svgBirds.length; j++) {
-          if (i === j) continue;
-          const b = svgBirds[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy) || 0.001;
-          if (dist < MIN_SPACING_PX) {
-            const push = (MIN_SPACING_PX - dist) / MIN_SPACING_PX;
-            sepX += (dx / dist) * push * 2.1;
-            sepY += (dy / dist) * push * 2.1;
-          }
-        }
-
-        a.vx += (targets[i].x - a.x) * 0.045 + sepX;
-        a.vy += (targets[i].y - a.y) * 0.045 + sepY;
-        a.vx *= 0.82;
-        a.vy *= 0.82;
+        a.vx += (targetX - a.x) * 0.06;
+        a.vy += (targetY - a.y) * 0.06;
+        a.vx *= 0.80;
+        a.vy *= 0.80;
 
         a.x += a.vx;
         a.y += a.vy;
         a.phase += a.flapSpeed;
 
-        // Profile/side-angled flying silhouette (+X = nose facing Bangladesh)
+        // চিকন, তীক্ষ্ণ পাখনাওয়ালা (narrow/sleek wings) SVG পাখি
         const flap = Math.sin(a.phase);
-        const wingLift = -14 + flap * 8.5;
-        const tailDrop = 4 + flap * 1.5;
+        const upperTipY = -17 + flap * 9.5;
+        const lowerTipY = -12 + flap * 7.5;
 
-        const d = `M 16,-1
-                   Q 6,-4 0,-2
-                   Q -6,${wingLift} -14,${wingLift * 0.65}
-                   Q -10,1 -5,2
-                   L -17,${tailDrop}
-                   L -8,4
-                   Q 3,4 16,-1 Z`;
+        const d = `M 15,-0.5
+                   Q 6,-2.2 0,-1.5
+                   Q -6,${upperTipY} -13,${upperTipY * 0.82}
+                   Q -8,${lowerTipY * 0.45} -4,0.8
+                   L -15,3.2
+                   L -6,2.6
+                   Q 4,2.2 15,-0.5 Z`;
 
-        const pitchTilt = Math.max(-14, Math.min(14, flap * 10));
+        const pitchTilt = Math.max(-10, Math.min(10, flap * 7));
         a.path.setAttribute("d", d);
         a.g.setAttribute(
           "transform",
@@ -383,7 +365,7 @@
     const fullArc = turf.greatCircle(
       turf.point(CYPRUS_CENTER),
       turf.point(BD_CENTER),
-      { npoints: 200 }
+      { npoints: 240 }
     );
     const arcCoords = fullArc.geometry.coordinates;
 
@@ -431,7 +413,7 @@
       resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
 
-      const duration = 5000;
+      const duration = 7000; // ৭ সেকেন্ড
       const startTime = performance.now();
       let lastTheme = 0;
 
