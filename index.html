@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Sleek SVG Bird Formation (7s)</title>
+  <title>Cyprus to Bangladesh - Feathered Slit SVG Birds (7s)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -126,7 +126,7 @@
 <body>
   <div id="map"></div>
 
-  <!-- Sleek SVG Bird Formation (6 -> 4 -> 3 -> 2) -->
+  <!-- Feathered Slit SVG Bird Formation (6 -> 4 -> 3 -> 2) -->
   <svg id="birdLayer" xmlns="http://www.w3.org/2000/svg"></svg>
 
   <!-- Locked Callouts -->
@@ -244,14 +244,14 @@
       hudRot.textContent = `${map.getBearing().toFixed(1)}°`;
     }
 
-    // Tiered formation: Front 6 -> 4 -> 3 -> 2 (rear), sleek narrow-winged SVG birds
+    // Tiered formation: Front 6 -> 4 -> 3 -> 2 (rear), feathered-slit SVG birds
     const SVG_NS = "http://www.w3.org/2000/svg";
     const birdLayer = document.getElementById("birdLayer");
     const FORMATION_ROWS = [
-      { count: 6, along:  95, spacing: 34, scale: 1.00 }, // সামনে ৫/৬টি
-      { count: 4, along:  15, spacing: 38, scale: 0.90 }, // পেছনে ৩/৪টি
-      { count: 3, along: -65, spacing: 40, scale: 0.80 }, // তার পেছনে ২/৩টি
-      { count: 2, along: -140, spacing: 42, scale: 0.70 } // একদম পেছনে ১/২টি
+      { count: 6, along:  95, spacing: 34, scale: 1.02 },
+      { count: 4, along:  15, spacing: 38, scale: 0.92 },
+      { count: 3, along: -65, spacing: 40, scale: 0.82 },
+      { count: 2, along: -140, spacing: 42, scale: 0.72 }
     ];
     let svgBirds = [];
 
@@ -263,21 +263,33 @@
       FORMATION_ROWS.forEach((row, rowIdx) => {
         for (let c = 0; c < row.count; c++) {
           const g = document.createElementNS(SVG_NS, "g");
-          const path = document.createElementNS(SVG_NS, "path");
-          path.setAttribute("fill", "#0b1120");
-          path.setAttribute("stroke", "#f8fafc");
-          path.setAttribute("stroke-width", "0.35");
-          path.setAttribute("stroke-opacity", "0.4");
-          g.appendChild(path);
+
+          // মূল পাখির শরীর ও ডানা
+          const bodyPath = document.createElementNS(SVG_NS, "path");
+          bodyPath.setAttribute("fill", "#0b1120");
+          bodyPath.setAttribute("stroke", "#f8fafc");
+          bodyPath.setAttribute("stroke-width", "0.35");
+          bodyPath.setAttribute("stroke-opacity", "0.4");
+
+          // পাখনার মাঝে চিকন চিরল চিরল পালকের খাঁজ (feather slits)
+          const slitsPath = document.createElementNS(SVG_NS, "path");
+          slitsPath.setAttribute("fill", "none");
+          slitsPath.setAttribute("stroke", "#e2e8f0");
+          slitsPath.setAttribute("stroke-width", "0.95");
+          slitsPath.setAttribute("stroke-linecap", "round");
+          slitsPath.setAttribute("stroke-opacity", "0.85");
+
+          g.appendChild(bodyPath);
+          g.appendChild(slitsPath);
           birdLayer.appendChild(g);
 
           const across = (c - (row.count - 1) / 2) * row.spacing + ((rowIdx % 2) * 8 - 4);
-          // হালকা V-curve অফসেট যাতে দেখতে প্রাকৃতিক লাগে
           const vLag = -Math.abs(across) * 0.28;
 
           svgBirds.push({
             g,
-            path,
+            bodyPath,
+            slitsPath,
             x: 0, y: 0,
             vx: 0, vy: 0,
             alongOffset: row.along + vLag,
@@ -331,21 +343,28 @@
         a.y += a.vy;
         a.phase += a.flapSpeed;
 
-        // চিকন, তীক্ষ্ণ পাখনাওয়ালা (narrow/sleek wings) SVG পাখি
         const flap = Math.sin(a.phase);
-        const upperTipY = -17 + flap * 9.5;
-        const lowerTipY = -12 + flap * 7.5;
+        const wingTipY = -18 + flap * 9.5;
+        const wingMidY = -9 + flap * 5.2;
 
-        const d = `M 15,-0.5
-                   Q 6,-2.2 0,-1.5
-                   Q -6,${upperTipY} -13,${upperTipY * 0.82}
-                   Q -8,${lowerTipY * 0.45} -4,0.8
-                   L -15,3.2
-                   L -6,2.6
-                   Q 4,2.2 15,-0.5 Z`;
+        // চিকন পাখনা ও শরীরের আউটলাইন
+        const bodyD = `M 16,-0.5
+                       Q 7,-2.2 1,-1.6
+                       Q -5,${wingMidY} -14,${wingTipY}
+                       L -11,${wingTipY * 0.45}
+                       L -16,2.8
+                       L -6,2.5
+                       Q 4,2.1 16,-0.5 Z`;
+
+        // চিরল চিরল পালকের খাঁজ (primary & secondary feather slits along the wing)
+        const slitsD = `M -2,-2.2 L -7.5,${wingTipY * 0.86}
+                        M -4.5,-1.6 L -10.5,${wingTipY * 0.72}
+                        M -7,-1.0 L -13.2,${wingTipY * 0.56}
+                        M -9.2,-0.3 L -14.6,${wingTipY * 0.38}`;
 
         const pitchTilt = Math.max(-10, Math.min(10, flap * 7));
-        a.path.setAttribute("d", d);
+        a.bodyPath.setAttribute("d", bodyD);
+        a.slitsPath.setAttribute("d", slitsD);
         a.g.setAttribute(
           "transform",
           `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${(flightAngleDeg + pitchTilt).toFixed(1)}) scale(${a.scale.toFixed(2)})`
@@ -413,7 +432,7 @@
       resetBirdsAt(CYPRUS_CENTER);
       updateHud(0, "Cyprus");
 
-      const duration = 7000; // ৭ সেকেন্ড
+      const duration = 7000;
       const startTime = performance.now();
       let lastTheme = 0;
 
