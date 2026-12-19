@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - 12 Motion Tiles (Slide & Mirror, 3D Flip, Iris Mask)</title>
+  <title>Cyprus to Bangladesh - Isometric Card Carousel (4 Cards)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -47,7 +47,7 @@
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 265px;
+      min-width: 260px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
@@ -74,13 +74,13 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+      z-index: 30; display: flex; gap: 10px;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
       border: 1px solid var(--callout-accent);
-      padding: 10px 18px; border-radius: 999px;
-      cursor: pointer; font-size: 13.5px; font-weight: 600;
+      padding: 10px 20px; border-radius: 999px;
+      cursor: pointer; font-size: 14px; font-weight: 600;
       backdrop-filter: blur(8px); transition: 0.25s;
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
@@ -122,158 +122,125 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Cutscene Overlay */
-    #cutsceneOverlay {
+    /* Isometric Card Carousel Overlay (Cad Video.png Style) */
+    #carouselOverlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: #05070d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        radial-gradient(circle at 20% 20%, rgba(216, 180, 254, 0.55), transparent 55%),
+        radial-gradient(circle at 80% 30%, rgba(254, 215, 170, 0.55), transparent 55%),
+        radial-gradient(circle at 50% 80%, rgba(191, 219, 254, 0.65), transparent 60%),
+        #f8fafc;
+      background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
       opacity: 0;
       pointer-events: none;
+      perspective: 1400px;
+      transition: opacity 0.45s ease;
       overflow: hidden;
-      transition: opacity 0.25s ease;
     }
-    #cutsceneOverlay.active {
+    #carouselOverlay.active {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .cutscene-video {
+    .carousel-stage {
+      position: relative;
+      width: min(1100px, 94vw);
+      height: min(480px, 66vh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transform: translateY(100px) scale(0.88);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+    #carouselOverlay.active .carousel-stage {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+    }
+
+    .iso-card {
       position: absolute;
-      inset: 0;
+      width: 280px;
+      height: 330px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 4px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 26px 52px rgba(15, 23, 42, 0.28);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, width 0.35s ease, height 0.35s ease, border-radius 0.35s ease, border-width 0.35s ease;
+      will-change: transform, opacity;
+    }
+
+    .iso-card video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      will-change: opacity, clip-path, transform;
+      display: block;
     }
 
-    #videoA {
+    /* 4 Cards Isometric Fan Layout matching Cad Video.png */
+    .card-1 {
       z-index: 1;
-      opacity: 1;
+      transform: translateX(-310px) translateY(18px) rotateY(22deg) rotateZ(-5deg) scale(0.86);
+      filter: brightness(0.92);
     }
-
-    #videoB {
+    .card-2 {
+      z-index: 4; /* মাঝের প্রধান কার্ড (হঠাৎ ফুলস্ক্রিন হবে) */
+      transform: translateX(-60px) translateY(-10px) rotateY(6deg) rotateZ(-1deg) scale(1.06);
+    }
+    .card-3 {
+      z-index: 3;
+      transform: translateX(185px) translateY(4px) rotateY(-14deg) rotateZ(2deg) scale(0.95);
+    }
+    .card-4 {
       z-index: 2;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    #cutsceneOverlay.show-b #videoB {
-      opacity: 1;
+      transform: translateX(370px) translateY(24px) rotateY(-24deg) rotateZ(5deg) scale(0.84);
+      filter: brightness(0.92);
     }
 
-    /* 12 Motion Tiles (4 columns x 3 rows) */
-    #motionTilesLayer {
+    .card-badge {
       position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* হঠাৎ করে ২ সেকেন্ড পর মাঝের কার্ডটি ফুলস্ক্রিন */
+    #carouselOverlay.fullscreen-center .card-1,
+    #carouselOverlay.fullscreen-center .card-3,
+    #carouselOverlay.fullscreen-center .card-4 {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #carouselOverlay.fullscreen-center .card-2 {
+      z-index: 20;
+      position: fixed;
       inset: 0;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      perspective: 1200px;
-      pointer-events: none;
-      opacity: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border-width: 0;
+      transform: none;
+      transition: none; /* হঠাৎ স্ন্যাপ ফুলস্ক্রিন */
     }
-    #cutsceneOverlay.tiles-active #motionTilesLayer {
-      opacity: 1;
-    }
-
-    .motion-tile {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(56, 189, 248, 0.28), rgba(192, 132, 252, 0.35));
-      backdrop-filter: blur(8px);
-      transform-style: preserve-3d;
-      will-change: transform, opacity, clip-path;
-      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.12);
-    }
-
-    /* 1) Slide & Mirror */
-    #cutsceneOverlay.tile-slide-mirror .motion-tile {
-      animation: tileSlideMirror 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--idx) * 0.045s);
-    }
-    @keyframes tileSlideMirror {
-      0% {
-        transform: translateX(-115%) scaleX(-1);
-        opacity: 0.25;
-      }
-      45% {
-        transform: translateX(0%) scaleX(1);
-        opacity: 0.96;
-      }
-      100% {
-        transform: translateX(115%) scaleX(-1);
-        opacity: 0;
-      }
-    }
-
-    /* 2) 3D Flip */
-    #cutsceneOverlay.tile-3d-flip .motion-tile {
-      animation: tile3DFlip 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--idx) * 0.05s);
-    }
-    @keyframes tile3DFlip {
-      0% {
-        transform: rotateY(90deg) scale(0.86);
-        opacity: 0.15;
-      }
-      48% {
-        transform: rotateY(0deg) scale(1);
-        opacity: 0.98;
-      }
-      100% {
-        transform: rotateY(-180deg) scale(0.86);
-        opacity: 0;
-      }
-    }
-
-    /* 3) Iris Mask */
-    #irisRing {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 220px;
-      height: 220px;
-      margin-left: -110px;
-      margin-top: -110px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 38px rgba(192, 132, 252, 0.75);
-      z-index: 6;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #cutsceneOverlay.tile-iris-mask .motion-tile {
-      animation: tileIrisOut 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--dist) * 0.08s);
-    }
-    @keyframes tileIrisOut {
-      0% {
-        transform: scale(1);
-        opacity: 0.94;
-        clip-path: circle(12% at 50% 50%);
-      }
-      45% {
-        transform: scale(1.04);
-        opacity: 0.98;
-        clip-path: circle(78% at 50% 50%);
-      }
-      100% {
-        transform: scale(0.85);
-        opacity: 0;
-        clip-path: circle(0% at 50% 50%);
-      }
-    }
-
-    #cutsceneOverlay.tile-iris-mask #irisRing {
-      animation: irisRingExpand 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes irisRingExpand {
-      0%   { opacity: 0.95; transform: scale(0.3); }
-      55%  { opacity: 0.85; transform: scale(2.8); }
-      100% { opacity: 0;    transform: scale(5.6); }
+    #carouselOverlay.fullscreen-center .card-2 .card-badge {
+      display: none;
     }
 
     #soundUnlockBtn {
@@ -332,7 +299,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudStage">Slide &amp; Mirror</span></div>
+    <div class="hud-row"><span class="hud-label">স্টেজ:</span><span class="hud-val" id="hudStage">Map (5s)</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -340,31 +307,35 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ Auto Cycle (12 Motion Tiles)</button>
-    <button class="btn" data-mode="0">Slide &amp; Mirror</button>
-    <button class="btn" data-mode="1">3D Flip</button>
-    <button class="btn" data-mode="2">Iris Mask</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (5s Map → 2s Carousel → 5s Fullscreen)</button>
   </div>
 
-  <!-- Cutscene Overlay -->
-  <div id="cutsceneOverlay">
-    <video id="videoA" class="cutscene-video" src="video022.mp4" playsinline preload="auto"></video>
-    <video id="videoB" class="cutscene-video" src="video011.mp4" playsinline preload="auto"></video>
-    <div id="motionTilesLayer"></div>
-    <div id="irisRing"></div>
+  <!-- Isometric 4-Card Carousel Overlay -->
+  <div id="carouselOverlay">
+    <div class="carousel-stage">
+      <div class="iso-card card-1">
+        <video src="video011.mp4" muted loop playsinline preload="auto"></video>
+        <div class="card-badge">video011.mp4</div>
+      </div>
+      <div class="iso-card card-2">
+        <video id="centerVideo" src="video022.mp4" playsinline preload="auto"></video>
+        <div class="card-badge">video022.mp4 (Center)</div>
+      </div>
+      <div class="iso-card card-3">
+        <video src="video011.mp4" muted loop playsinline preload="auto"></video>
+        <div class="card-badge">video011.mp4</div>
+      </div>
+      <div class="iso-card card-4">
+        <video src="video022.mp4" muted loop playsinline preload="auto"></video>
+        <div class="card-badge">video022.mp4</div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const MAP_DURATION_MS = 7000;      // ৭ সেকেন্ড ম্যাপ
-    const VIDEO_A_DURATION_MS = 6000;  // video022.mp4
-    const TILE_TRANS_MS = 1650;        // 12 Motion Tiles ব্রিজ সময়
-    const VIDEO_B_DURATION_MS = 6000;  // video011.mp4
-
-    const TILE_MODES = [
-      { cls: "tile-slide-mirror", label: "Slide & Mirror" },
-      { cls: "tile-3d-flip",      label: "3D Flip" },
-      { cls: "tile-iris-mask",    label: "Iris Mask" }
-    ];
+    const MAP_DURATION_MS = 5000;        // ৫ সেকেন্ড ম্যাপ
+    const CAROUSEL_WAIT_MS = 2000;       // ২ সেকেন্ড পর মাঝের কার্ড ফুলস্ক্রিন
+    const FULLSCREEN_HOLD_MS = 5000;     // ৫ সেকেন্ড ফুলস্ক্রিন থাকার পর ম্যাপে ফেরা
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
@@ -394,25 +365,6 @@
       bearing: 0,
       antialias: true
     });
-
-    // Build 12 Motion Tiles (4x3 grid)
-    const motionTilesLayer = document.getElementById("motionTilesLayer");
-    function buildMotionTiles() {
-      motionTilesLayer.innerHTML = "";
-      const cols = 4, rows = 3;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const tile = document.createElement("div");
-          tile.className = "motion-tile";
-          const idx = r * cols + c;
-          const dist = Math.hypot(c - 1.5, r - 1.0);
-          tile.style.setProperty("--idx", idx);
-          tile.style.setProperty("--dist", dist.toFixed(2));
-          motionTilesLayer.appendChild(tile);
-        }
-      }
-    }
-    buildMotionTiles();
 
     const COLOR_THEMES = [
       { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.50)", bg: "rgba(18, 12, 32, 0.90)" },
@@ -452,10 +404,8 @@
     const hudRot = document.getElementById("hudRot");
 
     let runToken = 0;
-    let activeModeIndex = 0;
-    let autoCycle = true;
     let cycleStartTime = performance.now();
-    let currentStageLabel = "Map (7s)";
+    let currentStageLabel = "Map (5s)";
 
     function updateHud(sec, target) {
       hudTime.textContent = `${sec.toFixed(2)}s`;
@@ -573,26 +523,33 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
-    // Dual-Video Cutscene with 12 Motion Tiles Bridge
-    const overlay = document.getElementById("cutsceneOverlay");
-    const videoA = document.getElementById("videoA");
-    const videoB = document.getElementById("videoB");
+    // Isometric Carousel Logic
+    const carouselOverlay = document.getElementById("carouselOverlay");
+    const centerVideo = document.getElementById("centerVideo");
+    const allCardVideos = Array.from(document.querySelectorAll("#carouselOverlay video"));
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
     let timers = [];
     let hudInterval = null;
 
-    function clearCutsceneTimers() {
+    function clearTimers() {
       timers.forEach((id) => clearTimeout(id));
       timers = [];
       if (hudInterval) clearInterval(hudInterval);
       hudInterval = null;
     }
 
-    async function playVideoWithSound(el) {
-      el.muted = false;
-      el.volume = 1.0;
+    function stopAllVideos() {
+      allCardVideos.forEach((v) => {
+        v.pause();
+        v.currentTime = 0;
+      });
+    }
+
+    async function playCenterVideoWithSound() {
+      centerVideo.muted = false;
+      centerVideo.volume = 1.0;
       try {
-        await el.play();
+        await centerVideo.play();
         soundUnlockBtn.style.display = "none";
       } catch (_) {
         soundUnlockBtn.style.display = "block";
@@ -600,71 +557,51 @@
     }
 
     soundUnlockBtn.addEventListener("click", async () => {
-      const activeVideo = overlay.classList.contains("show-b") ? videoB : videoA;
-      await playVideoWithSound(activeVideo);
+      await playCenterVideoWithSound();
     });
 
-    function playDualVideoWithMotionTiles(modeIdx, token, onDone) {
-      clearCutsceneTimers();
-      buildMotionTiles();
-      const mode = TILE_MODES[modeIdx % TILE_MODES.length];
+    function startIsometricCarousel(token, onDone) {
+      clearTimers();
+      carouselOverlay.classList.remove("active", "fullscreen-center");
+      void carouselOverlay.offsetWidth;
 
-      overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
-      void overlay.offsetWidth;
+      // Start all 4 card videos
+      allCardVideos.forEach((v) => {
+        v.currentTime = 0;
+        if (v !== centerVideo) {
+          v.muted = true;
+          v.play().catch(() => {});
+        }
+      });
 
-      videoA.pause();
-      videoB.pause();
-      videoA.currentTime = 0;
-      videoB.currentTime = 0;
-
-      // Step 1: video022.mp4
-      currentStageLabel = "video022.mp4";
-      overlay.classList.add("active");
-      playVideoWithSound(videoA);
+      currentStageLabel = "Isometric Carousel";
+      carouselOverlay.classList.add("active");
+      playCenterVideoWithSound();
 
       hudInterval = setInterval(() => {
         if (token !== runToken) return;
         updateHud((performance.now() - cycleStartTime) / 1000, currentStageLabel);
       }, 100);
 
-      // Step 2: 12 Motion Tiles transition into video011.mp4
-      const bridgeTimer = setTimeout(() => {
+      // 2 সেকেন্ড পর মাঝের কার্ড হঠাৎ ফুলস্ক্রিন হবে
+      const fullTimer = setTimeout(() => {
         if (token !== runToken) return;
-        currentStageLabel = `12 Tiles: ${mode.label}`;
-        overlay.classList.add("tiles-active", mode.cls);
+        currentStageLabel = "Center Fullscreen (5s)";
+        carouselOverlay.classList.add("fullscreen-center");
+      }, CAROUSEL_WAIT_MS);
+      timers.push(fullTimer);
 
-        videoB.currentTime = 0;
-        playVideoWithSound(videoB);
-
-        const switchTimer = setTimeout(() => {
-          if (token !== runToken) return;
-          overlay.classList.add("show-b");
-          videoA.pause();
-        }, Math.floor(TILE_TRANS_MS * 0.48));
-        timers.push(switchTimer);
-
-        const bridgeEndTimer = setTimeout(() => {
-          if (token !== runToken) return;
-          currentStageLabel = "video011.mp4";
-          overlay.classList.remove("tiles-active", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
-        }, TILE_TRANS_MS);
-        timers.push(bridgeEndTimer);
-      }, VIDEO_A_DURATION_MS);
-      timers.push(bridgeTimer);
-
-      // Step 3: Done
-      const totalMs = VIDEO_A_DURATION_MS + TILE_TRANS_MS + VIDEO_B_DURATION_MS;
-      const doneTimer = setTimeout(() => {
+      // ৫ সেকেন্ড ফুলস্ক্রিন থাকার পর ম্যাপে ফিরে আসবে
+      const endTimer = setTimeout(() => {
         if (token !== runToken) return;
-        videoA.pause();
-        videoB.pause();
-        clearCutsceneTimers();
-        overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
+        clearTimers();
+        stopAllVideos();
+        carouselOverlay.classList.remove("active", "fullscreen-center");
         soundUnlockBtn.style.display = "none";
         currentStageLabel = "Back to Map";
         if (onDone) onDone();
-      }, totalMs);
-      timers.push(doneTimer);
+      }, CAROUSEL_WAIT_MS + FULLSCREEN_HOLD_MS);
+      timers.push(endTimer);
     }
 
     const fullArc = turf.greatCircle(
@@ -681,7 +618,7 @@
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       const startBearing = map.getBearing();
       const targetBearing = -25;
-      const rotDuration = 750;
+      const rotDuration = 650;
       const t0 = performance.now();
 
       function step(now) {
@@ -701,18 +638,16 @@
       rotAnimId = requestAnimationFrame(step);
     }
 
-    function runSequence(modeIdx = activeModeIndex) {
+    function runSequence() {
       const token = ++runToken;
-      activeModeIndex = modeIdx % TILE_MODES.length;
       cycleStartTime = performance.now();
-      currentStageLabel = `Map → ${TILE_MODES[activeModeIndex].label}`;
+      currentStageLabel = "Map (5s)";
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      clearCutsceneTimers();
-      overlay.classList.remove("active", "tiles-active", "show-b", "tile-slide-mirror", "tile-3d-flip", "tile-iris-mask");
-      videoA.pause();
-      videoB.pause();
+      clearTimers();
+      stopAllVideos();
+      carouselOverlay.classList.remove("active", "fullscreen-center");
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -776,16 +711,10 @@
           syncLockedCallouts();
 
           smoothRotateToMinus25(token, () => {
-            playDualVideoWithMotionTiles(activeModeIndex, token, () => {
+            startIsometricCarousel(token, () => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
-              if (autoCycle) {
-                const nextTimer = setTimeout(() => {
-                  if (token === runToken) runSequence((activeModeIndex + 1) % TILE_MODES.length);
-                }, 1200);
-                timers.push(nextTimer);
-              }
             });
           });
         }
@@ -842,20 +771,10 @@
         console.error("GeoJSON load error:", e);
       }
 
-      runSequence(0);
+      runSequence();
     });
 
-    document.getElementById("replayBtn").addEventListener("click", () => {
-      autoCycle = true;
-      runSequence(0);
-    });
-
-    document.querySelectorAll(".controls .btn[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        autoCycle = false;
-        runSequence(Number(btn.dataset.mode));
-      });
-    });
+    document.getElementById("replayBtn").addEventListener("click", runSequence);
   </script>
 </body>
 </html>
