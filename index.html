@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Gradient Iris Transition (7s Video)</title>
+  <title>Cyprus to Bangladesh - 3 Video Transitions (T1, T2, T3)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -47,7 +47,7 @@
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 240px;
+      min-width: 245px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
@@ -74,13 +74,13 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px;
+      z-index: 30; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
       border: 1px solid var(--callout-accent);
-      padding: 10px 20px; border-radius: 999px;
-      cursor: pointer; font-size: 14px; font-weight: 600;
+      padding: 10px 18px; border-radius: 999px;
+      cursor: pointer; font-size: 13.5px; font-weight: 600;
       backdrop-filter: blur(8px); transition: 0.25s;
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
@@ -122,16 +122,16 @@
       line-height: 1.35; margin-top: 4px;
     }
 
-    /* Cutscene Overlay: Gradient Iris + Reticle Transition (7s) */
+    /* Cutscene Overlay (Previous grad-iris removed; T1, T2, T3 active) */
     #cutsceneOverlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: #0f172a;
+      background: #05070d;
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.16s ease;
     }
     #cutsceneOverlay.active {
       opacity: 1;
@@ -143,87 +143,77 @@
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
-      transform: scale(1.14);
-      filter: blur(18px) saturate(1.25);
-      will-change: transform, filter;
+      will-change: transform, filter, opacity;
     }
 
-    #cutsceneOverlay.grad-iris #cutsceneVideo {
-      animation: gradientIrisSettle 7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    /* T1 (video_1.mp4): Whip / Zoom-Blur Smash */
+    #cutsceneOverlay.t1-whip #cutsceneVideo {
+      animation: t1WhipZoomBlur 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes gradientIrisSettle {
-      0%   { transform: scale(1.16); filter: blur(20px) saturate(1.35) brightness(1.06); }
-      28%  { transform: scale(1.07); filter: blur(6px)  saturate(1.18) brightness(1.03); }
-      72%  { transform: scale(1.01); filter: blur(0px)  saturate(1.04) brightness(1.0); }
-      100% { transform: scale(1.04); filter: blur(5px)  saturate(1.12) brightness(0.95); }
+    @keyframes t1WhipZoomBlur {
+      0%   { transform: scale(1.45) translateX(-6%); filter: blur(22px) brightness(1.35); }
+      45%  { transform: scale(1.14) translateX(2.5%);  filter: blur(9px)  brightness(1.15); }
+      100% { transform: scale(1.0)  translateX(0%);    filter: blur(0px)  brightness(1.0); }
     }
 
-    .gradient-wash {
+    /* T2 (video_2.mp4): Radial Zoom-Blur + Soft Dissolve */
+    #cutsceneOverlay.t2-dissolve #cutsceneVideo {
+      animation: t2RadialDissolve 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes t2RadialDissolve {
+      0%   { opacity: 0.15; transform: scale(1.32); filter: blur(24px) contrast(1.15); }
+      55%  { opacity: 0.85; transform: scale(1.08); filter: blur(7px)  contrast(1.05); }
+      100% { opacity: 1;    transform: scale(1.0);  filter: blur(0px)  contrast(1.0); }
+    }
+
+    .t2-flash {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        125deg,
-        rgba(232, 179, 200, 0.55) 0%,
-        rgba(249, 168, 118, 0.52) 48%,
-        rgba(147, 197, 253, 0.45) 100%
-      );
-      mix-blend-mode: screen;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%);
       opacity: 0;
       pointer-events: none;
     }
-    #cutsceneOverlay.grad-iris .gradient-wash {
-      animation: gradientWashCycle 7s ease-in-out forwards;
+    #cutsceneOverlay.t2-dissolve .t2-flash {
+      animation: t2FlashFade 0.9s ease-out forwards;
     }
-    @keyframes gradientWashCycle {
-      0%   { opacity: 0.92; }
-      45%  { opacity: 0.58; }
-      80%  { opacity: 0.08; }
-      100% { opacity: 0.65; }
+    @keyframes t2FlashFade {
+      0%   { opacity: 0.85; transform: scale(0.8); }
+      100% { opacity: 0;    transform: scale(1.6); }
     }
 
-    .iris-reticle {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+    /* T3 (video_3.mp4): Ring Preloader Defocus Reveal */
+    #cutsceneOverlay.t3-ring #cutsceneVideo {
+      animation: t3RingFocus 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .iris-circle {
+    @keyframes t3RingFocus {
+      0%   { transform: scale(1.18); filter: blur(28px) brightness(0.32); }
+      62%  { transform: scale(1.06); filter: blur(10px) brightness(1.35); }
+      100% { transform: scale(1.0);  filter: blur(0px)  brightness(1.0); }
+    }
+
+    .t3-ring-loader {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 240px;
-      height: 240px;
-      margin-left: -120px;
-      margin-top: -120px;
+      width: 84px;
+      height: 84px;
+      margin-left: -42px;
+      margin-top: -42px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.08);
+      border: 4px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ffffff;
       opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
     }
-    #cutsceneOverlay.grad-iris .iris-circle {
-      animation: irisExpand 7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #cutsceneOverlay.t3-ring .t3-ring-loader {
+      opacity: 1;
+      animation: t3SpinExpand 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes irisExpand {
-      0%   { opacity: 0.9; transform: scale(0.65); }
-      40%  { opacity: 0.85; transform: scale(2.35); }
-      82%  { opacity: 0.15; transform: scale(3.2); }
-      100% { opacity: 0.75; transform: scale(1.1); }
-    }
-
-    .reticle-line-h, .reticle-line-v {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.45);
-      opacity: 0;
-    }
-    .reticle-line-h { left: 0; right: 0; top: 50%; height: 1px; }
-    .reticle-line-v { top: 0; bottom: 0; left: 50%; width: 1px; }
-    #cutsceneOverlay.grad-iris .reticle-line-h,
-    #cutsceneOverlay.grad-iris .reticle-line-v {
-      animation: reticleFade 7s ease-in-out forwards;
-    }
-    @keyframes reticleFade {
-      0%   { opacity: 0.65; }
-      65%  { opacity: 0.35; }
-      100% { opacity: 0; }
+    @keyframes t3SpinExpand {
+      0%   { transform: rotate(0deg)   scale(0.85); opacity: 0.95; }
+      70%  { transform: rotate(620deg) scale(1.12); opacity: 0.9; }
+      100% { transform: rotate(760deg) scale(2.4);  opacity: 0; }
     }
 
     #soundUnlockBtn {
@@ -282,7 +272,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">Gradient Iris (7s)</span></div>
+    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">T1 (Whip Blur)</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -290,24 +280,29 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → 7s Gradient Iris)</button>
+    <button class="btn" id="replayBtn">▶ Auto Cycle (T1 → T2 → T3)</button>
+    <button class="btn" data-mode="0">T1 Whip Blur</button>
+    <button class="btn" data-mode="1">T2 Dissolve</button>
+    <button class="btn" data-mode="2">T3 Ring Focus</button>
   </div>
 
   <!-- Cutscene Overlay -->
   <div id="cutsceneOverlay">
     <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
-    <div class="gradient-wash"></div>
-    <div class="iris-reticle">
-      <div class="reticle-line-h"></div>
-      <div class="reticle-line-v"></div>
-      <div class="iris-circle"></div>
-    </div>
+    <div class="t2-flash"></div>
+    <div class="t3-ring-loader"></div>
   </div>
 
   <script>
     const MAP_DURATION_MS = 7000;
-    const CUTSCENE_DURATION_MS = 7000; // ৭ সেকেন্ড ভিডিও ট্রানজিশন
+    const CUTSCENE_DURATION_MS = 7000;
     const CUTSCENE_VIDEO_SRC = "video011.mp4";
+
+    const TRANSITIONS = [
+      { cls: "t1-whip",     label: "T1 (Whip Blur)" },
+      { cls: "t2-dissolve", label: "T2 (Dissolve)" },
+      { cls: "t3-ring",     label: "T3 (Ring Focus)" }
+    ];
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
@@ -375,11 +370,13 @@
     const hudZoom = document.getElementById("hudZoom");
     const hudRot = document.getElementById("hudRot");
 
+    let activeModeIndex = 0;
+    let autoCycle = true;
     let cycleStartTime = performance.now();
 
     function updateHud(sec, target) {
       hudTime.textContent = `${sec.toFixed(2)}s`;
-      hudTrans.textContent = "Gradient Iris (7s)";
+      hudTrans.textContent = TRANSITIONS[activeModeIndex % TRANSITIONS.length].label;
       hudTarget.textContent = target;
       hudPitch.textContent = `${map.getPitch().toFixed(1)}°`;
       hudZoom.textContent = map.getZoom().toFixed(2);
@@ -529,11 +526,12 @@
       }
     });
 
-    function playVideoCutscene(onDone) {
+    function playVideoCutscene(modeIdx, onDone) {
       clearCutscene();
-      overlay.classList.remove("grad-iris");
+      const modeCls = TRANSITIONS[modeIdx % TRANSITIONS.length].cls;
+      overlay.classList.remove("t1-whip", "t2-dissolve", "t3-ring");
       void overlay.offsetWidth;
-      overlay.classList.add("active", "grad-iris");
+      overlay.classList.add("active", modeCls);
 
       videoEl.src = CUTSCENE_VIDEO_SRC;
       videoEl.currentTime = 0;
@@ -545,7 +543,7 @@
       }, 100);
 
       cutsceneTimer = setTimeout(() => {
-        overlay.classList.remove("active", "grad-iris");
+        overlay.classList.remove("active", "t1-whip", "t2-dissolve", "t3-ring");
         soundUnlockBtn.style.display = "none";
         videoEl.pause();
         clearCutscene();
@@ -587,13 +585,14 @@
       rotAnimId = requestAnimationFrame(step);
     }
 
-    function runSequence() {
+    function runSequence(modeIdx = activeModeIndex) {
+      activeModeIndex = modeIdx % TRANSITIONS.length;
       cycleStartTime = performance.now();
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
       clearCutscene();
-      overlay.classList.remove("active", "grad-iris");
+      overlay.classList.remove("active", "t1-whip", "t2-dissolve", "t3-ring");
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -656,10 +655,13 @@
           syncLockedCallouts();
 
           smoothRotateToMinus25(() => {
-            playVideoCutscene(() => {
+            playVideoCutscene(activeModeIndex, () => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
+              if (autoCycle) {
+                setTimeout(() => runSequence((activeModeIndex + 1) % TRANSITIONS.length), 1200);
+              }
             });
           });
         }
@@ -716,10 +718,20 @@
         console.error("GeoJSON load error:", e);
       }
 
-      runSequence();
+      runSequence(0);
     });
 
-    document.getElementById("replayBtn").addEventListener("click", runSequence);
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      autoCycle = true;
+      runSequence(0);
+    });
+
+    document.querySelectorAll(".controls .btn[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        autoCycle = false;
+        runSequence(Number(btn.dataset.mode));
+      });
+    });
   </script>
 </body>
 </html>
