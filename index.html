@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <title>Cyprus to Bangladesh - Zoom, Smooth Zoom & Wipe Transitions</title>
+  <title>Cyprus to Bangladesh - Map Wipe → video022 → Gradient → video011</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -47,7 +47,7 @@
       border-radius: 12px;
       padding: 12px 16px;
       color: #f3e8ff;
-      min-width: 245px;
+      min-width: 255px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       font-size: 13px;
@@ -74,13 +74,13 @@
 
     .controls {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      z-index: 30; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+      z-index: 30; display: flex; gap: 10px;
     }
     .btn {
       background: rgba(15, 23, 42, 0.9); color: #fff;
       border: 1px solid var(--callout-accent);
-      padding: 10px 18px; border-radius: 999px;
-      cursor: pointer; font-size: 13.5px; font-weight: 600;
+      padding: 10px 20px; border-radius: 999px;
+      cursor: pointer; font-size: 14px; font-weight: 600;
       backdrop-filter: blur(8px); transition: 0.25s;
     }
     .btn:hover { background: var(--callout-accent); color: #0f172a; }
@@ -131,50 +131,28 @@
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.14s ease;
     }
     #cutsceneOverlay.active {
       opacity: 1;
       pointer-events: auto;
     }
 
-    #cutsceneVideo {
+    .cutscene-video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform-origin: center center;
-      will-change: transform, filter, clip-path;
+      will-change: clip-path, opacity, filter;
     }
 
-    /* 1. Zoom Transition */
-    #cutsceneOverlay.t-zoom #cutsceneVideo {
-      clip-path: inset(0% 0% 0% 0%);
-      animation: zoomPunchTransition 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    /* Wipe Transition (Map -> video022.mp4) */
+    #cutsceneOverlay.wipe-in #videoA {
+      z-index: 1;
+      opacity: 1;
+      animation: wipeReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes zoomPunchTransition {
-      0%   { transform: scale(2.15); filter: blur(18px) brightness(1.35); }
-      45%  { transform: scale(1.22); filter: blur(6px)  brightness(1.12); }
-      100% { transform: scale(1.0);  filter: blur(0px)  brightness(1.0); }
-    }
-
-    /* 2. Smooth Zoom Transition */
-    #cutsceneOverlay.t-smooth-zoom #cutsceneVideo {
-      clip-path: inset(0% 0% 0% 0%);
-      animation: smoothZoomTransition 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes smoothZoomTransition {
-      0%   { transform: scale(1.48); filter: blur(9px)  brightness(1.08); }
-      60%  { transform: scale(1.08); filter: blur(2px)  brightness(1.02); }
-      100% { transform: scale(1.0);  filter: blur(0px)  brightness(1.0); }
-    }
-
-    /* 3. Wipe Transition */
-    #cutsceneOverlay.t-wipe #cutsceneVideo {
-      transform: scale(1.04);
-      filter: blur(0px);
-      animation: wipeSweepTransition 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes wipeSweepTransition {
+    @keyframes wipeReveal {
       0%   { clip-path: inset(0% 100% 0% 0%); }
       100% { clip-path: inset(0% 0% 0% 0%); }
     }
@@ -183,18 +161,92 @@
       position: absolute;
       top: 0; bottom: 0;
       width: 6px;
+      z-index: 5;
       background: linear-gradient(180deg, transparent, #ffffff, var(--callout-accent), transparent);
       box-shadow: 0 0 22px #ffffff;
       opacity: 0;
       pointer-events: none;
     }
-    #cutsceneOverlay.t-wipe .wipe-edge {
-      animation: wipeEdgeMove 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #cutsceneOverlay.wipe-in .wipe-edge {
+      animation: wipeEdgeSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes wipeEdgeMove {
+    @keyframes wipeEdgeSweep {
       0%   { left: 0%;   opacity: 1; }
       92%  { left: 100%; opacity: 1; }
       100% { left: 100%; opacity: 0; }
+    }
+
+    /* Gradient Transition between video022.mp4 -> video011.mp4 */
+    #gradientBridge {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #cutsceneOverlay.gradient-bridge #gradientBridge {
+      opacity: 1;
+    }
+
+    .gradient-wash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(232, 179, 200, 0.65) 0%,
+        rgba(249, 168, 118, 0.62) 48%,
+        rgba(147, 197, 253, 0.55) 100%
+      );
+      mix-blend-mode: screen;
+      animation: gradWashPulse 1.6s ease-in-out forwards;
+    }
+    @keyframes gradWashPulse {
+      0%   { opacity: 0;    backdrop-filter: blur(0px); }
+      40%  { opacity: 0.95; backdrop-filter: blur(14px); }
+      75%  { opacity: 0.6;  backdrop-filter: blur(6px); }
+      100% { opacity: 0;    backdrop-filter: blur(0px); }
+    }
+
+    .iris-line-h, .iris-line-v {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.55);
+      opacity: 0;
+    }
+    .iris-line-h { left: 0; right: 0; top: 50%; height: 1px; }
+    .iris-line-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+    .iris-circle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240px;
+      height: 240px;
+      margin-left: -120px;
+      margin-top: -120px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.12);
+      opacity: 0;
+    }
+
+    #cutsceneOverlay.gradient-bridge .iris-line-h,
+    #cutsceneOverlay.gradient-bridge .iris-line-v,
+    #cutsceneOverlay.gradient-bridge .iris-circle {
+      animation: irisBridgeAnim 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes irisBridgeAnim {
+      0%   { opacity: 0.9;  transform: scale(0.6); }
+      55%  { opacity: 0.85; transform: scale(2.2); }
+      100% { opacity: 0;    transform: scale(3.4); }
+    }
+
+    #videoB {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    #cutsceneOverlay.show-b #videoB {
+      opacity: 1;
     }
 
     #soundUnlockBtn {
@@ -253,7 +305,7 @@
   <div class="hud-panel">
     <div class="hud-title">Camera Telemetry</div>
     <div class="hud-row"><span class="hud-label">সময় (Time):</span><span class="hud-val" id="hudTime">0.00s</span></div>
-    <div class="hud-row"><span class="hud-label">ট্রানজিশন:</span><span class="hud-val" id="hudTrans">Zoom</span></div>
+    <div class="hud-row"><span class="hud-label">স্টেজ:</span><span class="hud-val" id="hudStage">Map (7s)</span></div>
     <div class="hud-row"><span class="hud-label">টার্গেট (Target):</span><span class="hud-val" id="hudTarget">Cyprus</span></div>
     <div class="hud-row"><span class="hud-label">জেড (Pitch):</span><span class="hud-val" id="hudPitch">40.0°</span></div>
     <div class="hud-row"><span class="hud-label">জুম (Zoom):</span><span class="hud-val" id="hudZoom">6.50</span></div>
@@ -261,28 +313,27 @@
   </div>
 
   <div class="controls">
-    <button class="btn" id="replayBtn">▶ Cycle (Zoom → Smooth Zoom → Wipe)</button>
-    <button class="btn" data-mode="0">Zoom</button>
-    <button class="btn" data-mode="1">Smooth Zoom</button>
-    <button class="btn" data-mode="2">Wipe</button>
+    <button class="btn" id="replayBtn">▶ আবার চালান (7s Map → Wipe → video022 → Gradient → video011)</button>
   </div>
 
   <!-- Cutscene Overlay -->
   <div id="cutsceneOverlay">
-    <video id="cutsceneVideo" src="video011.mp4" playsinline preload="auto"></video>
+    <video id="videoA" class="cutscene-video" src="video022.mp4" playsinline preload="auto"></video>
+    <video id="videoB" class="cutscene-video" src="video011.mp4" playsinline preload="auto"></video>
     <div class="wipe-edge"></div>
+    <div id="gradientBridge">
+      <div class="gradient-wash"></div>
+      <div class="iris-line-h"></div>
+      <div class="iris-line-v"></div>
+      <div class="iris-circle"></div>
+    </div>
   </div>
 
   <script>
-    const MAP_DURATION_MS = 7000;
-    const CUTSCENE_DURATION_MS = 7000;
-    const CUTSCENE_VIDEO_SRC = "video011.mp4";
-
-    const TRANSITIONS = [
-      { cls: "t-zoom",        label: "Zoom" },
-      { cls: "t-smooth-zoom", label: "Smooth Zoom" },
-      { cls: "t-wipe",        label: "Wipe" }
-    ];
+    const MAP_DURATION_MS = 7000;      // ৭ সেকেন্ড ম্যাপ
+    const VIDEO_A_DURATION_MS = 6000;  // video022.mp4 অংশ
+    const BRIDGE_DURATION_MS = 1600;   // মাঝের Gradient Transition
+    const VIDEO_B_DURATION_MS = 6000;  // video011.mp4 অংশ
 
     const MAPTILER_KEY = "YOUR_MAPTILER_KEY";
     const STYLE_URL = MAPTILER_KEY && MAPTILER_KEY !== "YOUR_MAPTILER_KEY"
@@ -344,20 +395,19 @@
     map.on("render", syncLockedCallouts);
 
     const hudTime = document.getElementById("hudTime");
-    const hudTrans = document.getElementById("hudTrans");
+    const hudStage = document.getElementById("hudStage");
     const hudTarget = document.getElementById("hudTarget");
     const hudPitch = document.getElementById("hudPitch");
     const hudZoom = document.getElementById("hudZoom");
     const hudRot = document.getElementById("hudRot");
 
-    let activeModeIndex = 0;
-    let autoCycle = true;
-    let cycleStartTime = performance.now();
     let runToken = 0;
+    let cycleStartTime = performance.now();
+    let currentStageLabel = "Map (7s)";
 
     function updateHud(sec, target) {
       hudTime.textContent = `${sec.toFixed(2)}s`;
-      hudTrans.textContent = TRANSITIONS[activeModeIndex % TRANSITIONS.length].label;
+      hudStage.textContent = currentStageLabel;
       hudTarget.textContent = target;
       hudPitch.textContent = `${map.getPitch().toFixed(1)}°`;
       hudZoom.textContent = map.getZoom().toFixed(2);
@@ -471,27 +521,26 @@
       return [sumLng / svgBirds.length, sumLat / svgBirds.length];
     }
 
+    // Cutscene Chain: Wipe -> video022.mp4 -> Gradient Transition -> video011.mp4
     const overlay = document.getElementById("cutsceneOverlay");
-    const videoEl = document.getElementById("cutsceneVideo");
+    const videoA = document.getElementById("videoA");
+    const videoB = document.getElementById("videoB");
     const soundUnlockBtn = document.getElementById("soundUnlockBtn");
-    let cutsceneTimer = null;
-    let cutsceneHudInterval = null;
-    let nextCycleTimer = null;
+    let timers = [];
+    let hudInterval = null;
 
-    function clearTimers() {
-      if (cutsceneTimer) clearTimeout(cutsceneTimer);
-      if (nextCycleTimer) clearTimeout(nextCycleTimer);
-      if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
-      cutsceneTimer = null;
-      nextCycleTimer = null;
-      cutsceneHudInterval = null;
+    function clearCutsceneTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (hudInterval) clearInterval(hudInterval);
+      hudInterval = null;
     }
 
-    async function playWithRealSound() {
-      videoEl.muted = false;
-      videoEl.volume = 1.0;
+    async function playVideoWithSound(el) {
+      el.muted = false;
+      el.volume = 1.0;
       try {
-        await videoEl.play();
+        await el.play();
         soundUnlockBtn.style.display = "none";
       } catch (_) {
         soundUnlockBtn.style.display = "block";
@@ -499,42 +548,67 @@
     }
 
     soundUnlockBtn.addEventListener("click", async () => {
-      videoEl.muted = false;
-      videoEl.volume = 1.0;
-      try {
-        await videoEl.play();
-        soundUnlockBtn.style.display = "none";
-      } catch (e) {
-        console.error(e);
-      }
+      const activeVideo = overlay.classList.contains("show-b") ? videoB : videoA;
+      await playVideoWithSound(activeVideo);
     });
 
-    function playVideoCutscene(modeIdx, token, onDone) {
-      if (cutsceneTimer) clearTimeout(cutsceneTimer);
-      if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
-
-      const modeCls = TRANSITIONS[modeIdx % TRANSITIONS.length].cls;
-      overlay.classList.remove("t-zoom", "t-smooth-zoom", "t-wipe");
+    function playDualVideoCutscene(token, onDone) {
+      clearCutsceneTimers();
+      overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
       void overlay.offsetWidth;
-      overlay.classList.add("active", modeCls);
 
-      videoEl.src = CUTSCENE_VIDEO_SRC;
-      videoEl.currentTime = 0;
-      playWithRealSound();
+      videoA.pause();
+      videoB.pause();
+      videoA.currentTime = 0;
+      videoB.currentTime = 0;
 
-      cutsceneHudInterval = setInterval(() => {
+      // Step 1: Wipe into video022.mp4
+      currentStageLabel = "Wipe → video022.mp4";
+      overlay.classList.add("active", "wipe-in");
+      playVideoWithSound(videoA);
+
+      hudInterval = setInterval(() => {
         if (token !== runToken) return;
-        updateHud((performance.now() - cycleStartTime) / 1000, "video011.mp4");
+        updateHud((performance.now() - cycleStartTime) / 1000, currentStageLabel);
       }, 100);
 
-      cutsceneTimer = setTimeout(() => {
+      // Step 2: Gradient Transition between video022.mp4 and video011.mp4
+      const bridgeTimer = setTimeout(() => {
         if (token !== runToken) return;
-        overlay.classList.remove("active", "t-zoom", "t-smooth-zoom", "t-wipe");
+        currentStageLabel = "Gradient Bridge";
+        overlay.classList.add("gradient-bridge");
+        videoB.currentTime = 0;
+        playVideoWithSound(videoB);
+
+        const switchTimer = setTimeout(() => {
+          if (token !== runToken) return;
+          currentStageLabel = "video011.mp4";
+          overlay.classList.add("show-b");
+          videoA.pause();
+        }, Math.floor(BRIDGE_DURATION_MS * 0.55));
+        timers.push(switchTimer);
+
+        const bridgeEndTimer = setTimeout(() => {
+          if (token !== runToken) return;
+          overlay.classList.remove("gradient-bridge");
+        }, BRIDGE_DURATION_MS);
+        timers.push(bridgeEndTimer);
+      }, VIDEO_A_DURATION_MS);
+      timers.push(bridgeTimer);
+
+      // Step 3: Finish cutscene and return to map
+      const totalCutsceneMs = VIDEO_A_DURATION_MS + BRIDGE_DURATION_MS + VIDEO_B_DURATION_MS;
+      const doneTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        videoA.pause();
+        videoB.pause();
+        clearCutsceneTimers();
+        overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
         soundUnlockBtn.style.display = "none";
-        videoEl.pause();
-        if (cutsceneHudInterval) clearInterval(cutsceneHudInterval);
+        currentStageLabel = "Back to Map";
         if (onDone) onDone();
-      }, CUTSCENE_DURATION_MS);
+      }, totalCutsceneMs);
+      timers.push(doneTimer);
     }
 
     const fullArc = turf.greatCircle(
@@ -558,8 +632,7 @@
         if (token !== runToken) return;
         const p = Math.min((now - t0) / rotDuration, 1);
         const ease = 1 - Math.pow(1 - p, 3);
-        const bearing = startBearing + (targetBearing - startBearing) * ease;
-        map.setBearing(bearing);
+        map.setBearing(startBearing + (targetBearing - startBearing) * ease);
         updateSvgBirds(BD_CENTER, [BD_CENTER[0] + 1.5, BD_CENTER[1] - 0.5], 1);
         syncLockedCallouts();
         updateHud((now - cycleStartTime) / 1000, "Bangladesh (-25°)");
@@ -572,15 +645,17 @@
       rotAnimId = requestAnimationFrame(step);
     }
 
-    function runSequence(modeIdx = activeModeIndex) {
+    function runSequence() {
       const token = ++runToken;
-      activeModeIndex = modeIdx % TRANSITIONS.length;
       cycleStartTime = performance.now();
+      currentStageLabel = "Map (7s)";
 
       if (animId) cancelAnimationFrame(animId);
       if (rotAnimId) cancelAnimationFrame(rotAnimId);
-      clearTimers();
-      overlay.classList.remove("active", "t-zoom", "t-smooth-zoom", "t-wipe");
+      clearCutsceneTimers();
+      overlay.classList.remove("active", "wipe-in", "gradient-bridge", "show-b");
+      videoA.pause();
+      videoB.pause();
       soundUnlockBtn.style.display = "none";
 
       applyCalloutTheme(0);
@@ -644,15 +719,10 @@
           syncLockedCallouts();
 
           smoothRotateToMinus25(token, () => {
-            playVideoCutscene(activeModeIndex, token, () => {
+            playDualVideoCutscene(token, () => {
               map.easeTo({ center: BD_CENTER, zoom: 6.2, pitch: 44, bearing: -25, duration: 600 });
               syncLockedCallouts();
               updateHud((performance.now() - cycleStartTime) / 1000, "Back to Map");
-              if (autoCycle) {
-                nextCycleTimer = setTimeout(() => {
-                  if (token === runToken) runSequence((activeModeIndex + 1) % TRANSITIONS.length);
-                }, 1200);
-              }
             });
           });
         }
@@ -709,20 +779,10 @@
         console.error("GeoJSON load error:", e);
       }
 
-      runSequence(0);
+      runSequence();
     });
 
-    document.getElementById("replayBtn").addEventListener("click", () => {
-      autoCycle = true;
-      runSequence(0);
-    });
-
-    document.querySelectorAll(".controls .btn[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        autoCycle = false;
-        runSequence(Number(btn.dataset.mode));
-      });
-    });
+    document.getElementById("replayBtn").addEventListener("click", runSequence);
   </script>
 </body>
 </html>
